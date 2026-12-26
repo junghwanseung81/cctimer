@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -13,20 +14,19 @@ body{margin:0;padding:14px 14px calc(100px + env(safe-area-inset-bottom));backgr
 .container{max-width:950px;margin:auto}
 h2{text-align:center;color:#ffd36a}
 .panel{background:#252e40;padding:14px;border-radius:12px;margin-bottom:13px}
-button{border:0;border-radius:7px;padding:10px 13px;margin:3px;cursor:pointer;font-weight:bold;touch-action:manipulation;-webkit-appearance:none}
+button{border:0;border-radius:7px;padding:10px 13px;margin:3px;cursor:pointer;font-weight:bold;touch-action:manipulation}
 .primary{background:#e8a936;color:#171c27}
 .secondary{background:#536782;color:white}
 .danger{background:#bd4949;color:white}
-.account-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 10px;-webkit-overflow-scrolling:touch}
+.account-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 10px}
 .account-tab{min-width:85px;background:#39465b;color:#ddd}
 .account-tab.active{background:#e8a936;color:#171c27}
 .account-tab small{display:block;font-weight:normal;margin-top:4px;color:#c4d0df;font-size:10px}
-.account-tab.active small{color:#60430d}
 .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px}
 .tabs{display:flex;gap:8px;margin:12px 0}
 .tab{flex:1;background:#39465b;color:#ddd;padding:13px 5px}
 .tab.active{background:#e8a936;color:#171c27}
-.tab-level{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:12px;background:#202a3b;color:#ffd36a;font-size:12px;font-weight:bold;vertical-align:middle}
+.tab-level{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:12px;background:#202a3b;color:#ffd36a;font-size:12px}
 .tab.active .tab-level{background:#fff1cc;color:#6b4600}
 textarea{width:100%;height:190px;background:#111827;color:white;border:1px solid #526078;border-radius:8px;padding:12px;font-size:16px}
 .status{font-size:13px;color:#b8c6d9;margin:8px 0}
@@ -56,75 +56,78 @@ textarea{width:100%;height:190px;background:#111827;color:white;border:1px solid
 .builder-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .builder-stat{padding:10px;border-radius:9px;background:#182333;border:1px solid #43536b}
 .builder-stat span{display:block;color:#b8c6d9;font-size:11px}
-.builder-stat strong{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}
+.builder-stat strong{display:block;font-size:23px;margin-top:4px}
 .builder-stat.working strong{color:#65d69b}
 .builder-stat.idle strong{color:#ffc16d}
 .builder-stat.over strong{color:#ff8585}
 .builder-manager-foot{font-size:10px;color:#91a0b5;margin-top:9px;line-height:1.45}
 .hidden{display:none!important}
 input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;padding:9px;max-width:100%}
-button:disabled{opacity:.4}
-.schedule-panel{background:linear-gradient(155deg,#202d43,#182233);border:1px solid #52617a;padding:12px;box-shadow:0 5px 16px #0005}
-.schedule-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(100deg,#5532a1,#30215f);margin:-12px -12px 12px;padding:13px;border-radius:11px 11px 0 0;border-bottom:2px solid #9873ef}
-.schedule-head b{color:#fff;font-size:18px;text-shadow:0 2px 3px #0008}
-.schedule-caption{font-size:11px;color:#b9c7da;margin-top:4px;line-height:1.45}
+.schedule-panel{background:linear-gradient(155deg,#202d43,#182233);border:1px solid #52617a;padding:12px}
+.schedule-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(100deg,#5532a1,#30215f);margin:-12px -12px 12px;padding:13px;border-radius:11px 11px 0 0}
+.schedule-head b{color:#fff;font-size:18px}
+.schedule-caption{font-size:11px;color:#b9c7da;margin-top:4px}
 .schedule-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
-.schedule-stat{background:#182333;border:1px solid #465873;border-radius:9px;padding:10px 6px;text-align:center;min-width:0}
+.schedule-stat{background:#182333;border:1px solid #465873;border-radius:9px;padding:10px 6px;text-align:center}
 .schedule-stat strong{display:block;font-size:22px;color:#ffd34e}
 .schedule-stat span{font-size:11px;color:#d2dbea}
-.schedule-next{background:linear-gradient(110deg,#493719,#282d38);border:1px solid #c18b28;border-radius:10px;padding:11px;margin:10px 0 12px;display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
-.schedule-next-label{grid-column:1/-1;font-size:11px;color:#ffd34e;font-weight:bold}
-.schedule-next-name{font-size:17px;font-weight:bold;margin-top:2px;overflow-wrap:anywhere;color:#fff}
-.schedule-next-meta{font-size:11px;color:#c5cedb;margin-top:4px}
-.schedule-next-time{font-size:19px;font-weight:bold;color:#ffd34e;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.schedule-next{background:linear-gradient(110deg,#493719,#282d38);border:1px solid #c18b28;border-radius:10px;padding:11px;margin:10px 0 12px}
 .schedule-list{display:flex;flex-direction:column;gap:6px}
-.schedule-list-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:5px 8px;color:#cbd5e1;font-size:11px;font-weight:bold;text-align:center}
-.schedule-row{display:grid;grid-template-columns:38px 42px minmax(0,1fr) minmax(84px,auto);gap:8px;align-items:center;background:linear-gradient(100deg,#34435b,#283448);border:1px solid #52617a;border-radius:9px;padding:8px;min-width:0}
-.schedule-row.first{background:linear-gradient(100deg,#73551b,#3b3b39);border:2px solid #ffd34e;box-shadow:0 0 9px #f8c63d66}
-.schedule-rank{font-size:19px;font-weight:900;text-align:center;color:#e2e8f0}
-.schedule-row.first .schedule-rank{color:#ffd34e}
-.schedule-icon .iconbox{width:42px;height:42px;border-radius:8px}
+.schedule-row{display:grid;grid-template-columns:38px 42px minmax(0,1fr) 84px;gap:8px;align-items:center;background:#34435b;border:1px solid #52617a;border-radius:9px;padding:8px}
+.schedule-row.first{background:#73551b;border:2px solid #ffd34e}
+.schedule-rank{font-size:19px;font-weight:900;text-align:center}
+.schedule-icon .iconbox{width:42px;height:42px}
 .schedule-row-main{min-width:0}
-.schedule-row-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere;color:#fff}
-.schedule-row-meta{font-size:10px;color:#bdc9da;margin-top:4px;overflow-wrap:anywhere}
-.schedule-row-time{font-size:12px;font-weight:bold;color:#ffd34e;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.schedule-row-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.schedule-row-meta{font-size:10px;color:#bdc9da;margin-top:4px}
+.schedule-row-time{font-size:12px;font-weight:bold;color:#ffd34e;text-align:right}
 .schedule-progress{height:7px;background:#172131;border-radius:8px;overflow:hidden;margin-top:6px}
-.schedule-progress span{display:block;height:100%;background:linear-gradient(90deg,#69d91c,#a4f33d);border-radius:8px}
+.schedule-progress span{display:block;height:100%;background:#8ee52d}
 .schedule-empty{text-align:center;color:#9ba9bb;padding:18px 8px;font-size:13px}
 .main-view{display:none}
 .main-view.active{display:block}
-.bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#202838,#111722);border-top:1px solid #8b6825;box-shadow:0 -5px 18px #0008}
-.bottom-nav button{margin:0;min-height:54px;border:1px solid #80601f;border-radius:10px;background:linear-gradient(180deg,#3b3425,#25231f);color:#e8d4a0;font-size:12px;font-weight:800;line-height:1.35;padding:7px 3px;text-shadow:0 1px 2px #000}
-.bottom-nav button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22 55%,#8c5d12);border:1px solid #fff0bd;color:#352306;box-shadow:inset 0 1px 0 #fff8,0 0 10px #e4ad3e66;text-shadow:none}
+.bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#202838,#111722);border-top:1px solid #8b6825}
+.bottom-nav button{margin:0;min-height:54px;border:1px solid #80601f;border-radius:10px;background:#30291e;color:#e8d4a0;font-size:12px;font-weight:800}
+.bottom-nav button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);color:#352306}
 .bottom-nav button span{display:block;font-size:18px;margin-bottom:2px}
+
+/* 영웅 정보 추가 */
+.hero-panel{background:linear-gradient(145deg,#202d43,#182333);border:1px solid #65748b;border-radius:12px;padding:13px;margin:12px 0}
+.hero-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.hero-heading b{color:#ffd36a;font-size:16px}
+.hero-count{font-size:11px;color:#b8c6d9}
+.hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hero-card{background:#303c50;border:1px solid #526078;border-radius:11px;padding:12px 6px;text-align:center;min-width:0}
+.hero-card .iconbox{width:65px;height:65px;margin:0 auto 8px}
+.hero-card-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere;color:#fff}
+.hero-card-level{font-size:17px;color:#ffd36a;font-weight:bold;margin-top:7px}
+.hero-card-category{font-size:10px;color:#aebbd0;margin-top:4px}
+.hero-empty{color:#9ba9bb;text-align:center;padding:18px;font-size:13px}
 @media(max-width:520px){
  .bottom-nav button{font-size:11px;min-height:52px}
- .bottom-nav button span{font-size:17px}
  .schedule-stats{gap:5px}
  .schedule-stat{padding:8px 3px}
  .schedule-stat strong{font-size:19px}
- .schedule-stat span{font-size:10px}
  .schedule-row{grid-template-columns:26px 36px minmax(0,1fr) 76px;gap:6px;padding:7px}
  .schedule-icon .iconbox{width:36px;height:36px}
- .schedule-row-name{font-size:12px}
- .schedule-row-meta{font-size:9px}
- .schedule-row-time{font-size:11px}
- .schedule-next-time{font-size:16px}
- .schedule-list-head{grid-template-columns:26px minmax(0,1fr) 76px}
+ .hero-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .hero-card{padding:10px 3px}
+ .hero-card .iconbox{width:48px;height:48px}
+ .hero-card-name{font-size:11px}
+ .hero-card-level{font-size:15px}
 }
 </style>
 </head>
 
 <body>
 <div class="container">
-
 <h2>⚔ COC 다계정 업그레이드 타이머</h2>
 
 <section id="view-accounts" class="main-view active">
 <div class="panel">
  <div class="top">
   <b>📁 계정 선택</b>
-  <button class="primary" type="button" onclick="addAccount()">＋ 계정 추가</button>
+  <button class="primary" onclick="addAccount()">＋ 계정 추가</button>
  </div>
  <div id="accountTabs" class="account-tabs"></div>
  <div class="account-info">
@@ -133,8 +136,8 @@ button:disabled{opacity:.4}
    <div id="accountTag" class="status"></div>
   </div>
   <div>
-   <button class="secondary" type="button" onclick="renameAccount()">이름 변경</button>
-   <button type="button" class="danger" id="deleteAccountBtn">계정 삭제</button>
+   <button class="secondary" onclick="renameAccount()">이름 변경</button>
+   <button class="danger" id="deleteAccountBtn">계정 삭제</button>
   </div>
  </div>
 
@@ -142,61 +145,61 @@ button:disabled{opacity:.4}
   <div class="builder-manager-head">
    <div>
     <div class="builder-manager-title">🏰 본마을 장인 수 설정</div>
-    <div class="builder-manager-note">본마을 건물·함정·영웅 업그레이드만 계산합니다.</div>
+    <div class="builder-manager-note">본마을 건물·함정·영웅 업그레이드</div>
    </div>
    <span id="mainBuilderSettingLabel" class="status">미설정</span>
   </div>
   <div class="builder-count-options" id="mainBuilderCountOptions">
-   <button type="button" class="builder-count-btn" data-count="2" onclick="setBuilderCount(2)">2명</button>
-   <button type="button" class="builder-count-btn" data-count="3" onclick="setBuilderCount(3)">3명</button>
-   <button type="button" class="builder-count-btn" data-count="4" onclick="setBuilderCount(4)">4명</button>
-   <button type="button" class="builder-count-btn" data-count="5" onclick="setBuilderCount(5)">5명</button>
-   <button type="button" class="builder-count-btn" data-count="6" onclick="setBuilderCount(6)">6명</button>
+   <button class="builder-count-btn" data-count="2" onclick="setBuilderCount(2)">2명</button>
+   <button class="builder-count-btn" data-count="3" onclick="setBuilderCount(3)">3명</button>
+   <button class="builder-count-btn" data-count="4" onclick="setBuilderCount(4)">4명</button>
+   <button class="builder-count-btn" data-count="5" onclick="setBuilderCount(5)">5명</button>
+   <button class="builder-count-btn" data-count="6" onclick="setBuilderCount(6)">6명</button>
   </div>
   <div class="builder-stats">
    <div class="builder-stat working"><span>일하는 장인</span><strong id="mainWorkingBuilderCount">-</strong></div>
    <div class="builder-stat idle"><span>노는 장인</span><strong id="mainIdleBuilderCount">-</strong></div>
   </div>
-  <div class="builder-manager-foot">본마을 연구소·펫·장인 도우미는 본마을 장인 계산에서 제외됩니다.</div>
+  <div class="builder-manager-foot">연구소·펫·장인 도우미는 제외됩니다.</div>
  </div>
 
  <div class="builder-manager">
   <div class="builder-manager-head">
    <div>
     <div class="builder-manager-title">🔨 장인기지 장인 수 설정</div>
-    <div class="builder-manager-note">장인기지 건물·함정·영웅 업그레이드만 계산합니다. 장인기지 유닛 연구는 제외됩니다.</div>
+    <div class="builder-manager-note">건물·함정·영웅 업그레이드</div>
    </div>
    <span id="bbBuilderSettingLabel" class="status">미설정</span>
   </div>
   <div class="builder-count-options" id="bbBuilderCountOptions" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-   <button type="button" class="builder-count-btn" data-count="1" onclick="setBuilderBaseCount(1)">1명</button>
-   <button type="button" class="builder-count-btn" data-count="2" onclick="setBuilderBaseCount(2)">2명</button>
-   <button type="button" class="builder-count-btn" data-count="3" onclick="setBuilderBaseCount(3)">3명</button>
+   <button class="builder-count-btn" data-count="1" onclick="setBuilderBaseCount(1)">1명</button>
+   <button class="builder-count-btn" data-count="2" onclick="setBuilderBaseCount(2)">2명</button>
+   <button class="builder-count-btn" data-count="3" onclick="setBuilderBaseCount(3)">3명</button>
   </div>
   <div class="builder-stats">
    <div class="builder-stat working"><span>일하는 장인</span><strong id="bbWorkingBuilderCount">-</strong></div>
    <div class="builder-stat idle"><span>노는 장인</span><strong id="bbIdleBuilderCount">-</strong></div>
   </div>
-  <div id="bbBuilderManagerFoot" class="builder-manager-foot">장인기지 장인 수를 별도로 설정하세요.</div>
+  <div id="bbBuilderManagerFoot" class="builder-manager-foot">장인기지 장인 수를 설정하세요.</div>
  </div>
 </div>
 
 <div class="panel">
  <div class="top">
   <b>📋 JSON 데이터 입력</b>
-  <button class="secondary" type="button" onclick="toggleInput()">입력창 열기 / 닫기</button>
+  <button class="secondary" onclick="toggleInput()">입력창 열기 / 닫기</button>
  </div>
  <div id="inputArea">
-  <p class="status">게임에서 플레이어 JSON을 복사한 뒤 아래 버튼을 누르면 현재 선택된 계정에 자동으로 추가됩니다.</p>
-  <button class="primary" type="button" onclick="importClipboardJSON()">📥 복사한 JSON 자동 가져오기</button>
-  <p id="clipboardStatus" class="status">JSON을 복사한 다음 자동 가져오기를 눌러주세요.</p>
+  <p class="status">게임에서 복사한 JSON을 가져오세요.</p>
+  <button class="primary" onclick="importClipboardJSON()">📥 복사한 JSON 자동 가져오기</button>
+  <p id="clipboardStatus" class="status">JSON을 복사한 다음 눌러주세요.</p>
   <div id="manualPasteArea" class="hidden">
-   <textarea id="jsonInput" placeholder="여기에 복사한 JSON을 붙여넣으세요"></textarea>
+   <textarea id="jsonInput" placeholder="JSON 붙여넣기"></textarea>
    <br>
-   <button class="primary" type="button" onclick="importJSON()">붙여넣은 JSON 추가</button>
+   <button class="primary" onclick="importJSON()">붙여넣은 JSON 추가</button>
   </div>
-  <button class="secondary" type="button" onclick="clearText()">입력창 비우기</button>
-  <button type="button" class="danger" id="resetCurrentAccountBtn">현재 계정 초기화</button>
+  <button class="secondary" onclick="clearText()">입력창 비우기</button>
+  <button class="danger" id="resetCurrentAccountBtn">현재 계정 초기화</button>
  </div>
  <div id="mappingStatus" class="status">매핑 연결 중...</div>
  <div id="saveStatus" class="status"></div>
@@ -208,20 +211,18 @@ button:disabled{opacity:.4}
  <div class="schedule-head">
   <div>
    <b>🏆 완료 예정 통합 순위</b>
-   <div class="schedule-caption">등록된 모든 계정의 본마을 · 장인기지 중 완료가 가장 빠른 업그레이드 TOP 5만 표시합니다.</div>
+   <div class="schedule-caption">모든 계정의 가장 빠른 업그레이드 TOP 5</div>
   </div>
-  <button class="secondary" type="button" onclick="renderAllAccountSchedule()">↻ 갱신</button>
+  <button class="secondary" onclick="renderAllAccountSchedule()">↻ 갱신</button>
  </div>
  <div class="schedule-stats">
-  <div class="schedule-stat"><strong id="scheduleActive">0</strong><span>진행 중 업그레이드</span></div>
-  <div class="schedule-stat"><strong id="scheduleToday">0</strong><span>오늘 완료 예정</span></div>
-  <div class="schedule-stat"><strong id="scheduleAccounts">0</strong><span>업그레이드 중인 계정</span></div>
+  <div class="schedule-stat"><strong id="scheduleActive">0</strong><span>진행 중</span></div>
+  <div class="schedule-stat"><strong id="scheduleToday">0</strong><span>오늘 완료</span></div>
+  <div class="schedule-stat"><strong id="scheduleAccounts">0</strong><span>계정 수</span></div>
  </div>
  <div id="scheduleNext" class="schedule-next">
-  <div class="schedule-next-label">⭐ 가장 먼저 완료되는 업그레이드</div>
   <div class="schedule-empty">업그레이드 데이터가 없습니다.</div>
  </div>
- <div class="schedule-list-head"><span>순위</span><span>업그레이드</span><span>남은 시간</span></div>
  <div id="scheduleList" class="schedule-list"></div>
 </div>
 </section>
@@ -230,28 +231,41 @@ button:disabled{opacity:.4}
 <div class="panel">
  <div class="top">
   <b>🏰 업그레이드 현황</b>
-  <button class="secondary" type="button" onclick="render()">새로고침</button>
+  <button class="secondary" onclick="render()">새로고침</button>
  </div>
  <div class="tabs">
-  <button id="mainTab" class="tab active" type="button" onclick="selectVillage('main')">🏰 본마을</button>
-  <button id="builderTab" class="tab" type="button" onclick="selectVillage('builder')">🔨 장인기지</button>
+  <button id="mainTab" class="tab active" onclick="selectVillage('main')">🏰 본마을</button>
+  <button id="builderTab" class="tab" onclick="selectVillage('builder')">🔨 장인기지</button>
  </div>
+
+ <!-- 영웅 정보 -->
+ <div class="hero-panel">
+  <div class="hero-heading">
+   <b>🦸 영웅 레벨 정보</b>
+   <span id="heroCount" class="hero-count">0명</span>
+  </div>
+  <div id="heroList" class="hero-grid">
+   <div class="hero-empty">영웅 정보가 없습니다.</div>
+  </div>
+  <div class="status">※ 가져온 JSON의 heroes / heroes2 데이터에 레벨 정보가 있을 때 표시됩니다.</div>
+ </div>
+
  <div id="summary" class="status"></div>
  <div id="upgradeList"></div>
 </div>
 <div class="panel">
  <div class="status">
-  이미지 제공: <a href="https://github.com/ClashKingInc/ClashKingAssets" target="_blank" rel="noopener">ClashKing Assets</a>.
-  이미지가 없는 항목은 기본 아이콘으로 표시됩니다.
+  이미지 제공:
+  <a href="https://github.com/ClashKingInc/ClashKingAssets" target="_blank">ClashKing Assets</a>
  </div>
 </div>
 </section>
 </div>
 
-<nav class="bottom-nav" aria-label="메인 메뉴">
- <button type="button" class="active" data-view="accounts" onclick="switchMainView('accounts')"><span>📁</span>계정 선택</button>
- <button type="button" data-view="completed" onclick="switchMainView('completed')"><span>🏆</span>전체 계정 완료</button>
- <button type="button" data-view="upgrades" onclick="switchMainView('upgrades')"><span>⚒️</span>업그레이드 현황</button>
+<nav class="bottom-nav">
+ <button class="active" data-view="accounts" onclick="switchMainView('accounts')"><span>📁</span>계정 선택</button>
+ <button data-view="completed" onclick="switchMainView('completed')"><span>🏆</span>전체 계정 완료</button>
+ <button data-view="upgrades" onclick="switchMainView('upgrades')"><span>⚒️</span>업그레이드 현황</button>
 </nav>
 
 <script>
@@ -268,17 +282,11 @@ let mapping={};
 let mappingReady=false;
 
 const categories={
- buildings:"본마을 건물",
- traps:"본마을 함정",
- units:"본마을 유닛",
- siege_machines:"시즈 머신",
- heroes:"본마을 영웅",
- spells:"마법",
- pets:"펫",
- equipment:"영웅 장비",
- buildings2:"장인기지 건물",
- traps2:"장인기지 함정",
- units2:"장인기지 유닛",
+ buildings:"본마을 건물",traps:"본마을 함정",
+ units:"본마을 유닛",siege_machines:"시즈 머신",
+ heroes:"본마을 영웅",spells:"마법",pets:"펫",
+ equipment:"영웅 장비",buildings2:"장인기지 건물",
+ traps2:"장인기지 함정",units2:"장인기지 유닛",
  heroes2:"장인기지 영웅"
 };
 
@@ -291,13 +299,12 @@ const villageOf={
 };
 
 function switchMainView(view){
- const valid=["accounts","completed","upgrades"];
- if(!valid.includes(view))return;
- document.querySelectorAll(".main-view").forEach(section=>{
-  section.classList.toggle("active",section.id==="view-"+view);
+ if(!["accounts","completed","upgrades"].includes(view))return;
+ document.querySelectorAll(".main-view").forEach(s=>{
+  s.classList.toggle("active",s.id==="view-"+view);
  });
- document.querySelectorAll(".bottom-nav button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.view===view);
+ document.querySelectorAll(".bottom-nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.view===view);
  });
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades")render();
@@ -306,16 +313,12 @@ function switchMainView(view){
 function newAccount(number){
  return {
   id:"account_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
-  name:number+"번 계정",
-  tag:"",
-  mainHallLevel:null,
-  builderHallLevel:null,
-  builderCount:null,
-  mainBuilderCount:null,
+  name:number+"번 계정",tag:"",
+  mainHallLevel:null,builderHallLevel:null,
+  builderCount:null,mainBuilderCount:null,
   builderBaseBuilderCount:null,
-  upgrades:[],
-  timestamp:null,
-  updatedAt:null
+  upgrades:[],heroLevels:[],
+  timestamp:null,updatedAt:null
  };
 }
 
@@ -330,9 +333,7 @@ function initialize(){
     currentVillage=data.currentVillage==="builder"?"builder":"main";
    }
   }
- }catch(e){
-  console.error("저장 데이터 불러오기 실패:",e);
- }
+ }catch(e){console.error(e)}
 
  if(!accounts.length){
   for(let i=1;i<=5;i++)accounts.push(newAccount(i));
@@ -340,6 +341,7 @@ function initialize(){
 
  accounts.forEach(a=>{
   if(!Array.isArray(a.upgrades))a.upgrades=[];
+  if(!Array.isArray(a.heroLevels))a.heroLevels=[];
   if(a.mainBuilderCount==null&&a.builderCount!=null)a.mainBuilderCount=Number(a.builderCount);
   a.mainBuilderCount=[2,3,4,5,6].includes(Number(a.mainBuilderCount))?Number(a.mainBuilderCount):null;
   a.builderBaseBuilderCount=[1,2,3].includes(Number(a.builderBaseBuilderCount))?Number(a.builderBaseBuilderCount):null;
@@ -351,34 +353,29 @@ function initialize(){
 
 function saveData(){
  try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify({
-   accounts,selectedAccount,currentVillage
-  }));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({accounts,selectedAccount,currentVillage}));
   document.getElementById("saveStatus").textContent="✓ 저장 완료 · "+new Date().toLocaleTimeString();
  }catch(e){
-  console.error(e);
   document.getElementById("saveStatus").textContent="저장 실패: "+e.message;
  }
 }
 
-function currentAccount(){
- return accounts[selectedAccount];
-}
+function currentAccount(){return accounts[selectedAccount]}
 
 function renderAccounts(){
  const box=document.getElementById("accountTabs");
  box.innerHTML="";
- accounts.forEach((account,index)=>{
-  const button=document.createElement("button");
-  button.type="button";
-  button.className="account-tab"+(index===selectedAccount?" active":"");
+ accounts.forEach((a,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="account-tab"+(i===selectedAccount?" active":"");
   const title=document.createElement("span");
-  title.textContent=account.name;
+  title.textContent=a.name;
   const small=document.createElement("small");
-  small.textContent=getBuilderSummaryText(account);
-  button.append(title,small);
-  button.addEventListener("click",()=>switchAccount(index));
-  box.appendChild(button);
+  small.textContent=getBuilderSummaryText(a);
+  b.append(title,small);
+  b.addEventListener("click",()=>switchAccount(i));
+  box.appendChild(b);
  });
  document.getElementById("accountName").textContent=currentAccount().name;
  document.getElementById("accountTag").textContent=currentAccount().tag?
@@ -397,144 +394,92 @@ function getWorkingBuilderCount(account,village="main"){
  ).length;
 }
 
-function getBuilderSummaryText(account){
- const mainCount=Number(account.mainBuilderCount);
- const bbCount=Number(account.builderBaseBuilderCount);
- const mainText=[2,3,4,5,6].includes(mainCount)?
-  `본 ${getWorkingBuilderCount(account,"main")}/${mainCount}`:"본 미설정";
- const bbText=[1,2,3].includes(bbCount)?
-  `장인 ${getWorkingBuilderCount(account,"builder")}/${bbCount}`:"장인 미설정";
- return mainText+" · "+bbText;
+function getBuilderSummaryText(a){
+ const m=Number(a.mainBuilderCount),b=Number(a.builderBaseBuilderCount);
+ return ([2,3,4,5,6].includes(m)?"본 "+getWorkingBuilderCount(a,"main")+"/"+m:"본 미설정")
+ +" · "+([1,2,3].includes(b)?"장인 "+getWorkingBuilderCount(a,"builder")+"/"+b:"장인 미설정");
 }
 
 function updateBuilderManager(){
- const account=currentAccount();
- if(!account)return;
+ const a=currentAccount();
+ if(!a)return;
+ const m=Number(a.mainBuilderCount),b=Number(a.builderBaseBuilderCount);
+ const mc=[2,3,4,5,6].includes(m),bc=[1,2,3].includes(b);
+ const mw=getWorkingBuilderCount(a,"main"),bw=getWorkingBuilderCount(a,"builder");
 
- const mainCount=Number(account.mainBuilderCount);
- const bbCount=Number(account.builderBaseBuilderCount);
- const mainConfigured=[2,3,4,5,6].includes(mainCount);
- const bbConfigured=[1,2,3].includes(bbCount);
- const mainWorking=getWorkingBuilderCount(account,"main");
- const bbWorking=getWorkingBuilderCount(account,"builder");
+ document.querySelectorAll("#mainBuilderCountOptions button").forEach(x=>x.classList.toggle("active",mc&&Number(x.dataset.count)===m));
+ document.querySelectorAll("#bbBuilderCountOptions button").forEach(x=>x.classList.toggle("active",bc&&Number(x.dataset.count)===b));
 
- document.querySelectorAll("#mainBuilderCountOptions .builder-count-btn").forEach(button=>{
-  button.classList.toggle("active",mainConfigured&&Number(button.dataset.count)===mainCount);
- });
- document.querySelectorAll("#bbBuilderCountOptions .builder-count-btn").forEach(button=>{
-  button.classList.toggle("active",bbConfigured&&Number(button.dataset.count)===bbCount);
- });
+ document.getElementById("mainBuilderSettingLabel").textContent=mc?"총 "+m+"명 설정":"미설정";
+ document.getElementById("bbBuilderSettingLabel").textContent=bc?"총 "+b+"명 설정":"미설정";
+ document.getElementById("mainWorkingBuilderCount").textContent=mc?mw+"명":"-";
+ document.getElementById("mainIdleBuilderCount").textContent=mc?Math.max(0,m-mw)+"명":"-";
+ document.getElementById("bbWorkingBuilderCount").textContent=bc?bw+"명":"-";
+ document.getElementById("bbIdleBuilderCount").textContent=bc?Math.max(0,b-bw)+"명":"-";
 
- document.getElementById("mainBuilderSettingLabel").textContent=mainConfigured?"총 "+mainCount+"명 설정":"미설정";
- document.getElementById("bbBuilderSettingLabel").textContent=bbConfigured?"총 "+bbCount+"명 설정":"미설정";
- document.getElementById("mainWorkingBuilderCount").textContent=mainConfigured?mainWorking+"명":"-";
- document.getElementById("mainIdleBuilderCount").textContent=mainConfigured?Math.max(0,mainCount-mainWorking)+"명":"-";
- document.getElementById("bbWorkingBuilderCount").textContent=bbConfigured?bbWorking+"명":"-";
- document.getElementById("bbIdleBuilderCount").textContent=bbConfigured?Math.max(0,bbCount-bbWorking)+"명":"-";
-
- document.getElementById("mainIdleBuilderCount").parentElement.classList.toggle("over",mainConfigured&&mainWorking>mainCount);
- document.getElementById("bbIdleBuilderCount").parentElement.classList.toggle("over",bbConfigured&&bbWorking>bbCount);
-
- document.getElementById("bbBuilderManagerFoot").textContent=
-  !bbConfigured?"장인기지 장인 수를 선택하면 장인기지 진행 업그레이드만 계산합니다.":
-  bbWorking>bbCount?"⚠ 장인기지 진행 중 업그레이드가 설정 장인 수보다 "+(bbWorking-bbCount)+"개 많습니다.":
-  "장인기지 장인 현황은 본마을과 별도로 계산됩니다.";
-
- const mainFoot=document.querySelector("#mainBuilderCountOptions").parentElement.querySelector(".builder-manager-foot");
- if(mainFoot){
-  mainFoot.textContent=!mainConfigured?
-   "본마을 장인 수를 선택하면 본마을 진행 업그레이드만 계산합니다.":
-   mainWorking>mainCount?
-   "⚠ 본마을 진행 중 장인 사용 업그레이드가 설정 장인 수보다 "+(mainWorking-mainCount)+"개 많습니다.":
-   "본마을 연구소·펫·장인 도우미는 본마을 장인 계산에서 제외됩니다.";
- }
+ document.getElementById("mainIdleBuilderCount").parentElement.classList.toggle("over",mc&&mw>m);
+ document.getElementById("bbIdleBuilderCount").parentElement.classList.toggle("over",bc&&bw>b);
+ document.getElementById("bbBuilderManagerFoot").textContent=!bc?
+ "장인기지 장인 수를 선택하세요.":bw>b?"⚠ 장인기지 장인 수 초과":"장인기지 장인 현황";
 }
 
-function setBuilderCount(count){
- const n=Number(count);
- if(![2,3,4,5,6].includes(n))return;
+function setBuilderCount(n){
+ n=Number(n);if(![2,3,4,5,6].includes(n))return;
  currentAccount().mainBuilderCount=n;
- updateBuilderManager();
- renderAccounts();
- saveData();
- render();
+ updateBuilderManager();renderAccounts();saveData();render();
 }
 
-function setBuilderBaseCount(count){
- const n=Number(count);
- if(![1,2,3].includes(n))return;
+function setBuilderBaseCount(n){
+ n=Number(n);if(![1,2,3].includes(n))return;
  currentAccount().builderBaseBuilderCount=n;
- updateBuilderManager();
- renderAccounts();
- saveData();
- render();
+ updateBuilderManager();renderAccounts();saveData();render();
 }
 
 function updateAccountTabStatuses(){
- const tabs=document.getElementById("accountTabs");
- Array.from(tabs.children).forEach((button,index)=>{
-  const small=button.querySelector("small");
-  if(small&&accounts[index])small.textContent=getBuilderSummaryText(accounts[index]);
+ Array.from(document.getElementById("accountTabs").children).forEach((b,i)=>{
+  const s=b.querySelector("small");
+  if(s&&accounts[i])s.textContent=getBuilderSummaryText(accounts[i]);
  });
 }
 
-function switchAccount(index){
- selectedAccount=index;
+function switchAccount(i){
+ selectedAccount=i;
  document.getElementById("jsonInput").value="";
- renderAccounts();
- render();
- saveData();
+ renderAccounts();render();saveData();
 }
 
 function addAccount(){
  accounts.push(newAccount(accounts.length+1));
  selectedAccount=accounts.length-1;
- renderAccounts();
- render();
- saveData();
+ renderAccounts();render();saveData();
 }
 
 function renameAccount(){
- const account=currentAccount();
- const name=prompt("계정 이름",account.name);
+ const a=currentAccount(),name=prompt("계정 이름",a.name);
  if(name===null||!name.trim())return;
- account.name=name.trim();
- renderAccounts();
- saveData();
+ a.name=name.trim();renderAccounts();saveData();
 }
 
 function deleteAccount(){
- if(!Array.isArray(accounts)||accounts.length<=1){
-  alert("계정은 최소 1개 이상 유지해야 합니다.");
-  return;
- }
- const deleteIndex=Math.max(0,Math.min(Number(selectedAccount)||0,accounts.length-1));
+ if(accounts.length<=1)return alert("계정은 최소 1개 이상 유지해야 합니다.");
  if(!confirm("선택한 계정을 삭제할까요?"))return;
- accounts.splice(deleteIndex,1);
- selectedAccount=Math.min(deleteIndex,accounts.length-1);
- document.getElementById("jsonInput").value="";
- renderAccounts();
- render();
- saveData();
+ accounts.splice(selectedAccount,1);
+ selectedAccount=Math.min(selectedAccount,accounts.length-1);
+ renderAccounts();render();saveData();
 }
 
 function collectMappings(obj){
  if(!obj||typeof obj!=="object")return;
- if(Array.isArray(obj)){
-  obj.forEach(collectMappings);
-  return;
- }
- const dataId=obj.dataId??obj.data_id??obj.id;
- const directName=obj.name??obj.Name??obj.en??obj.englishName??obj.english;
- if(dataId!==undefined&&/^\d+$/.test(String(dataId))&&typeof directName==="string"){
-  mapping[String(dataId)]=directName;
- }
+ if(Array.isArray(obj)){obj.forEach(collectMappings);return}
+ const id=obj.dataId??obj.data_id??obj.id;
+ const name=obj.name??obj.Name??obj.en??obj.englishName??obj.english;
+ if(id!==undefined&&/^\d+$/.test(String(id))&&typeof name==="string")mapping[String(id)]=name;
  Object.entries(obj).forEach(([key,value])=>{
   if(/^\d+$/.test(key)){
    if(typeof value==="string")mapping[key]=value;
    else if(value&&typeof value==="object"){
-    const name=value.name||value.Name||value.en||value.englishName||value.english||value.ko;
-    if(typeof name==="string")mapping[key]=name;
+    const n=value.name||value.Name||value.en||value.englishName||value.english||value.ko;
+    if(typeof n==="string")mapping[key]=n;
    }
   }
   if(value&&typeof value==="object")collectMappings(value);
@@ -544,14 +489,12 @@ function collectMappings(obj){
 async function loadMapping(){
  const status=document.getElementById("mappingStatus");
  try{
-  const response=await fetch("https://api.github.com/gists/"+GIST_ID,{cache:"no-store"});
-  if(!response.ok)throw new Error("Gist 연결 실패");
-  const gist=await response.json();
-  const files=gist.files||{};
+  const r=await fetch("https://api.github.com/gists/"+GIST_ID,{cache:"no-store"});
+  if(!r.ok)throw new Error("Gist 연결 실패");
+  const gist=await r.json(),files=gist.files||{};
   let file=Object.values(files).find(f=>f.filename==="cocMapping.json");
   if(!file)file=Object.values(files).find(f=>f.filename.toLowerCase().endsWith(".json"));
   if(!file)throw new Error("매핑 파일 없음");
-
   let data;
   if(file.content)data=JSON.parse(file.content);
   else{
@@ -559,146 +502,95 @@ async function loadMapping(){
    if(!raw.ok)throw new Error("매핑 파일 다운로드 실패");
    data=await raw.json();
   }
-
-  mapping={};
-  collectMappings(data);
-  mappingReady=true;
+  mapping={};collectMappings(data);mappingReady=true;
   status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";
 
-  accounts.forEach(account=>{
-   account.upgrades.forEach(item=>{
-    item.name=getName(item.id);
-   });
+  accounts.forEach(a=>{
+   a.upgrades.forEach(x=>x.name=getName(x.id));
+   a.heroLevels.forEach(x=>x.name=getName(x.id));
   });
   render();
  }catch(e){
-  console.error("매핑 오류:",e);
   status.textContent="⚠ 매핑 연결 실패: "+e.message;
  }
 }
 
-function getName(id){
- return mapping[String(id)]||"미등록 ID: "+id;
-}
+function getName(id){return mapping[String(id)]||"미등록 ID: "+id}
 
 function slug(name){
  return String(name).toLowerCase()
-  .replace(/\\q/g,"")
-  .replace(/[.?!]/g,"")
-  .replace(/[’]/g,"")
-  .replace(/\s+/g,"_")
-  .replace(/&/g,"and");
+ .replace(/[.?!]/g,"").replace(/[’]/g,"")
+ .replace(/\s+/g,"_").replace(/&/g,"and");
 }
 
 function imageCandidates(item){
- const name=slug(item.name);
+ const name=slug(item.name),level=Math.max(1,Number(item.level)||1);
  if(!name||item.name.startsWith("미등록 ID"))return [];
- const level=Math.max(1,Number(item.level)||1);
- const paths=[];
- function add(path){paths.push(ASSET+"/"+path);}
-
+ const p=[],add=x=>p.push(ASSET+"/"+x);
  switch(item.category){
-  case "buildings":
-   add("buildings/home-village/"+name+"/level_"+level+".webp");
-   add("buildings/home-village/"+name+"/level_"+(level+1)+".webp");
-   break;
-  case "buildings2":
-   add("buildings/builder-base/"+name+"/level_"+level+".webp");
-   add("buildings/builder-base/"+name+"/level_"+(level+1)+".webp");
-   break;
-  case "traps":
-   add("traps/home-village/"+name+"/level_"+level+".webp");
-   break;
-  case "traps2":
-   add("traps/builder-base/"+name+"/level_"+level+".webp");
-   break;
-  case "units":
-  case "siege_machines":
-  case "units2":
-   add("troops/"+name+"/icon.webp");
-   add("troops/"+name+"/level_"+level+".webp");
-   break;
-  case "heroes":
-   add("heroes/"+name+"/icon.webp");
-   break;
-  case "heroes2":
-   add("heroes/"+name+"/icon.webp");
-   add("heroes/builder-base/"+name+"/icon.webp");
-   add("troops/"+name+"/icon.webp");
-   break;
-  case "spells":
-   add("spells/"+name+".webp");
-   break;
-  case "pets":
-   add("pets/"+name+"/icon.webp");
-   break;
-  case "equipment":
-   add("hero-equipment/"+name+".webp");
-   add("hero-equipment/"+name+"/icon.webp");
-   add("equipment/"+name+".webp");
-   break;
+ case "buildings":
+  add("buildings/home-village/"+name+"/level_"+level+".webp");
+  add("buildings/home-village/"+name+"/level_"+(level+1)+".webp");break;
+ case "buildings2":
+  add("buildings/builder-base/"+name+"/level_"+level+".webp");
+  add("buildings/builder-base/"+name+"/level_"+(level+1)+".webp");break;
+ case "traps":add("traps/home-village/"+name+"/level_"+level+".webp");break;
+ case "traps2":add("traps/builder-base/"+name+"/level_"+level+".webp");break;
+ case "units":case "siege_machines":case "units2":
+  add("troops/"+name+"/icon.webp");add("troops/"+name+"/level_"+level+".webp");break;
+ case "heroes":add("heroes/"+name+"/icon.webp");break;
+ case "heroes2":
+  add("heroes/"+name+"/icon.webp");
+  add("heroes/builder-base/"+name+"/icon.webp");
+  add("troops/"+name+"/icon.webp");break;
+ case "spells":add("spells/"+name+".webp");break;
+ case "pets":add("pets/"+name+"/icon.webp");break;
+ case "equipment":
+  add("hero-equipment/"+name+".webp");
+  add("hero-equipment/"+name+"/icon.webp");break;
  }
- return paths;
+ return p;
 }
 
 function makeIcon(item){
- const box=document.createElement("div");
- box.className="iconbox";
+ const box=document.createElement("div");box.className="iconbox";
  const fallback=document.createElement("span");
- fallback.className="icon-fallback";
- fallback.textContent="⚔";
+ fallback.className="icon-fallback";fallback.textContent="⚔";
  const img=document.createElement("img");
  const candidates=imageCandidates(item);
+ if(!candidates.length){box.appendChild(fallback);return box}
  let index=0;
-
- if(!candidates.length){
-  box.appendChild(fallback);
-  return box;
- }
-
- img.alt=item.name;
- img.loading="lazy";
- img.onerror=function(){
+ img.alt=item.name;img.loading="lazy";
+ img.onerror=()=>{
   index++;
-  if(index<candidates.length){
-   img.src=candidates[index];
-  }else{
-   img.style.display="none";
-   fallback.style.display="block";
-  }
+  if(index<candidates.length)img.src=candidates[index];
+  else{img.style.display="none";fallback.style.display="block"}
  };
- fallback.style.display="none";
- img.src=candidates[index];
- box.append(img,fallback);
- return box;
+ fallback.style.display="none";img.src=candidates[0];
+ box.append(img,fallback);return box;
 }
 
 function parseTimestamp(value){
- let n=Number(value);
+ const n=Number(value);
  if(!Number.isFinite(n))throw new Error("timestamp 오류");
  return n<100000000000?n*1000:n;
 }
 
-/* 사파리 클립보드 자동 읽기 + 수동 붙여넣기 대체 */
 async function importClipboardJSON(){
  const status=document.getElementById("clipboardStatus");
- const pasteArea=document.getElementById("manualPasteArea");
+ const area=document.getElementById("manualPasteArea");
  const input=document.getElementById("jsonInput");
-
  try{
-  if(!navigator.clipboard||!navigator.clipboard.readText){
-   throw new Error("클립보드 자동 읽기 미지원");
-  }
+  if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error("미지원");
   status.textContent="클립보드 접근 중...";
   const raw=(await navigator.clipboard.readText()).trim();
   if(!raw)throw new Error("클립보드가 비어 있습니다.");
-  input.value=raw;
-  pasteArea.classList.remove("hidden");
+  input.value=raw;area.classList.remove("hidden");
   status.textContent="JSON을 읽었습니다. 아래 버튼으로 추가하세요.";
  }catch(e){
-  pasteArea.classList.remove("hidden");
-  status.textContent="자동 읽기 실패. 입력창을 길게 눌러 붙여넣으세요.";
-  try{input.focus();}catch(ignore){}
+  area.classList.remove("hidden");
+  status.textContent="자동 읽기 실패. 입력창에 직접 붙여넣으세요.";
+  input.focus();
  }
 }
 
@@ -713,11 +605,28 @@ function importJSON(){
   const mainHall=(json.buildings||[]).find(x=>Number(x.data)===1000001);
   const builderHall=(json.buildings2||[]).find(x=>Number(x.data)===1000034);
   const result=[];
+  const heroLevels=[];
 
   Object.keys(categories).forEach(category=>{
    if(!Array.isArray(json[category]))return;
    json[category].forEach(item=>{
-    if(!item||item.data===undefined||item.timer===undefined)return;
+    if(!item||item.data===undefined)return;
+
+    /* 영웅 레벨은 타이머가 없어도 별도 저장 */
+    if(category==="heroes"||category==="heroes2"){
+     if(item.lvl!==undefined){
+      heroLevels.push({
+       id:String(item.data),
+       name:getName(item.data),
+       category,
+       level:item.lvl,
+       village:villageOf[category]
+      });
+     }
+    }
+
+    /* 기존 업그레이드 타이머 */
+    if(item.timer===undefined)return;
     const seconds=Number(item.timer);
     if(!Number.isFinite(seconds)||seconds<0)return;
     result.push({
@@ -733,140 +642,128 @@ function importJSON(){
    });
   });
 
-  const account=currentAccount();
-  account.upgrades=result;
-  if(mainHall&&mainHall.lvl!==undefined)account.mainHallLevel=Number(mainHall.lvl);
-  if(builderHall&&builderHall.lvl!==undefined)account.builderHallLevel=Number(builderHall.lvl);
-  account.timestamp=timestamp;
-  account.updatedAt=Date.now();
-  account.tag=json.tag||account.tag||"";
+  const a=currentAccount();
+  a.upgrades=result;
+  a.heroLevels=heroLevels;
+
+  if(mainHall&&mainHall.lvl!==undefined)a.mainHallLevel=Number(mainHall.lvl);
+  if(builderHall&&builderHall.lvl!==undefined)a.builderHallLevel=Number(builderHall.lvl);
+  a.timestamp=timestamp;a.updatedAt=Date.now();a.tag=json.tag||a.tag||"";
 
   document.getElementById("manualPasteArea").classList.add("hidden");
   document.getElementById("jsonInput").value="";
   document.getElementById("clipboardStatus").textContent="JSON 가져오기 완료";
 
-  renderAccounts();
-  render();
-  saveData();
+  renderAccounts();render();saveData();
 
-  alert("입력 완료!\n본마을: "+result.filter(x=>x.village==="main").length+"개\n장인기지: "+result.filter(x=>x.village==="builder").length+"개");
- }catch(e){
-  alert("JSON 처리 오류: "+e.message);
- }
+  alert("입력 완료!\n본마을 업그레이드: "+result.filter(x=>x.village==="main").length+
+  "개\n장인기지 업그레이드: "+result.filter(x=>x.village==="builder").length+
+  "개\n영웅 레벨 정보: "+heroLevels.length+"명");
+ }catch(e){alert("JSON 처리 오류: "+e.message)}
 }
 
-function toggleInput(){
- document.getElementById("inputArea").classList.toggle("hidden");
-}
-
+function toggleInput(){document.getElementById("inputArea").classList.toggle("hidden")}
 function clearText(){
  document.getElementById("jsonInput").value="";
  document.getElementById("clipboardStatus").textContent="JSON을 복사한 다음 자동 가져오기를 눌러주세요.";
 }
 
-function clearCurrent(event){
- if(event){
-  event.preventDefault();
-  event.stopPropagation();
- }
- const index=Number(selectedAccount);
- const oldAccount=accounts[index];
- if(!oldAccount){
-  alert("초기화할 계정을 찾을 수 없습니다.");
-  return false;
- }
-
- const accountName=oldAccount.name||((index+1)+"번 계정");
- if(!confirm("["+accountName+"] 계정의 업그레이드 데이터를 모두 초기화할까요?\n계정 이름은 유지되며 다른 계정은 변경되지 않습니다.")){
-  return false;
- }
-
- const fresh=newAccount(index+1);
- fresh.id=oldAccount.id||fresh.id;
- fresh.name=accountName;
- accounts[index]=fresh;
-
- const input=document.getElementById("jsonInput");
- if(input)input.value="";
-
- try{
-  const payload=JSON.stringify({accounts,selectedAccount:index,currentVillage});
-  localStorage.setItem(STORAGE_KEY,payload);
-  if(localStorage.getItem(STORAGE_KEY)!==payload)throw new Error("저장 확인 실패");
- }catch(err){
-  accounts[index]=oldAccount;
-  console.error("계정 초기화 저장 실패",err);
-  alert("초기화 저장 실패: "+err.message+"\n기존 데이터는 유지됩니다.");
-  return false;
- }
-
- try{
-  renderAccounts();
-  render();
-  document.getElementById("saveStatus").textContent="✓ "+accountName+" 초기화 저장 완료";
-  alert(accountName+"의 업그레이드 데이터가 초기화되었습니다.");
- }catch(renderErr){
-  console.error(renderErr);
-  alert("초기화 데이터는 저장되었습니다. 페이지를 새로고침해 주세요.");
- }
- return false;
+function clearCurrent(){
+ const a=currentAccount();
+ if(!confirm("["+a.name+"] 계정의 업그레이드 및 영웅 정보를 초기화할까요?"))return;
+ const fresh=newAccount(selectedAccount+1);
+ fresh.id=a.id;fresh.name=a.name;
+ accounts[selectedAccount]=fresh;
+ renderAccounts();render();saveData();
+ alert("계정 데이터가 초기화되었습니다.");
 }
 
 function selectVillage(village){
  currentVillage=village;
- document.getElementById("mainTab").classList.toggle("active",village==="main");
- document.getElementById("builderTab").classList.toggle("active",village==="builder");
- render();
- saveData();
+ render();saveData();
 }
 
 function formatTime(ms){
  if(ms<=0)return "완료";
  const sec=Math.floor(ms/1000);
- const d=Math.floor(sec/86400);
- const h=Math.floor(sec%86400/3600);
- const m=Math.floor(sec%3600/60);
- const s=sec%60;
+ const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600);
+ const m=Math.floor(sec%3600/60),s=sec%60;
  return (d?d+"일 ":"")+(h?h+"시간 ":"")+(m?m+"분 ":"")+s+"초";
 }
 
-function updateVillageTabLevels(account){
- const mainButton=document.getElementById("mainTab");
- const builderButton=document.getElementById("builderTab");
+function updateVillageTabLevels(a){
  [
-  [mainButton,"🏰 본마을",account.mainHallLevel,"TH"],
-  [builderButton,"🔨 장인기지",account.builderHallLevel,"BH"]
+  [document.getElementById("mainTab"),"🏰 본마을",a.mainHallLevel,"TH"],
+  [document.getElementById("builderTab"),"🔨 장인기지",a.builderHallLevel,"BH"]
  ].forEach(([button,label,level,prefix])=>{
   button.innerHTML="";
   button.append(document.createTextNode(label+" "));
   const badge=document.createElement("span");
   badge.className="tab-level";
-  badge.textContent=level!==null&&level!==undefined&&level!==""?prefix+" "+level:"레벨 -";
+  badge.textContent=level!==null&&level!==undefined?prefix+" "+level:"레벨 -";
   button.appendChild(badge);
  });
 }
 
-function renderAllAccountSchedule(){
- const now=Date.now();
- const entries=[];
+/* 영웅 정보 표시 */
+function renderHeroes(account){
+ const list=document.getElementById("heroList");
+ const count=document.getElementById("heroCount");
+ list.innerHTML="";
 
- accounts.forEach((account,index)=>{
-  (account.upgrades||[]).forEach(item=>{
+ const villageHeroes=(account.heroLevels||[]).filter(x=>
+  x.village===currentVillage
+ );
+
+ count.textContent=villageHeroes.length+"명";
+
+ if(!villageHeroes.length){
+  list.innerHTML='<div class="hero-empty">등록된 영웅 레벨 정보가 없습니다.<br>JSON을 다시 가져와 주세요.</div>';
+  return;
+ }
+
+ villageHeroes.forEach(hero=>{
+  const card=document.createElement("div");
+  card.className="hero-card";
+
+  card.appendChild(makeIcon({
+   name:hero.name,
+   category:hero.category,
+   level:hero.level
+  }));
+
+  const name=document.createElement("div");
+  name.className="hero-card-name";
+  name.textContent=hero.name;
+
+  const level=document.createElement("div");
+  level.className="hero-card-level";
+  level.textContent="Lv. "+hero.level;
+
+  const type=document.createElement("div");
+  type.className="hero-card-category";
+  type.textContent=hero.category==="heroes2"?"장인기지 영웅":"본마을 영웅";
+
+  card.append(name,level,type);
+  list.appendChild(card);
+ });
+}
+
+function renderAllAccountSchedule(){
+ const now=Date.now(),entries=[];
+ accounts.forEach((a,i)=>{
+  (a.upgrades||[]).forEach(item=>{
    const end=Number(item.endTime);
    if(!Number.isFinite(end)||end<=now)return;
    entries.push({
-    accountIndex:index,
-    accountName:account.name||((index+1)+"번 계정"),
-    item,end,
-    village:item.village==="builder"?"장인기지":"본마을"
+    accountIndex:i,accountName:a.name||((i+1)+"번 계정"),
+    item,end,village:item.village==="builder"?"장인기지":"본마을"
    });
   });
  });
-
  entries.sort((a,b)=>a.end-b.end);
- const todayEnd=new Date();
- todayEnd.setHours(23,59,59,999);
 
+ const todayEnd=new Date();todayEnd.setHours(23,59,59,999);
  document.getElementById("scheduleActive").textContent=entries.length;
  document.getElementById("scheduleToday").textContent=entries.filter(x=>x.end<=todayEnd.getTime()).length;
  document.getElementById("scheduleAccounts").textContent=new Set(entries.map(x=>x.accountIndex)).size;
@@ -877,90 +774,67 @@ function renderAllAccountSchedule(){
  list.innerHTML="";
 
  if(!entries.length){
-  next.innerHTML+='<div class="schedule-empty">현재 진행 중인 업그레이드가 없습니다.</div>';
+  next.innerHTML+='<div class="schedule-empty">진행 중인 업그레이드가 없습니다.</div>';
   list.innerHTML='<div class="schedule-empty">업그레이드 데이터가 없습니다.</div>';
   return;
  }
 
  const first=entries[0];
  const firstName=document.createElement("div");
- firstName.className="schedule-next-name";
- firstName.textContent=first.item.name||"이름 미확인";
+ firstName.className="schedule-row-name";
+ firstName.textContent=first.item.name;
+ const meta=document.createElement("div");
+ meta.className="schedule-row-meta";
+ meta.textContent=first.accountName+" · "+first.village;
+ const time=document.createElement("div");
+ time.className="schedule-row-time";
+ time.textContent=formatTime(first.end-now);
+ next.append(firstName,meta,time);
 
- const firstMeta=document.createElement("div");
- firstMeta.className="schedule-next-meta";
- firstMeta.textContent=first.accountName+" · "+first.village;
-
- const firstTime=document.createElement("div");
- firstTime.className="schedule-next-time";
- firstTime.textContent=formatTime(first.end-now);
-
- const firstDate=document.createElement("div");
- firstDate.className="schedule-next-meta";
- firstDate.textContent="완료 예정: "+new Date(first.end).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-
- const firstCopy=document.createElement("div");
- firstCopy.className="schedule-next-copy";
- firstCopy.append(firstName,firstMeta,firstDate);
- next.append(makeIcon(first.item),firstCopy,firstTime);
-
- entries.slice(0,5).forEach((entry,index)=>{
+ entries.slice(0,5).forEach((entry,i)=>{
   const row=document.createElement("div");
-  row.className="schedule-row"+(index===0?" first":"");
-
+  row.className="schedule-row"+(i===0?" first":"");
   const rank=document.createElement("div");
   rank.className="schedule-rank";
-  rank.textContent=index===0?"👑 1":index===1?"🥈 2":index===2?"🥉 3":String(index+1);
-
+  rank.textContent=i===0?"👑 1":i+1;
   const icon=document.createElement("div");
   icon.className="schedule-icon";
   icon.appendChild(makeIcon(entry.item));
-
   const main=document.createElement("div");
   main.className="schedule-row-main";
-
   const name=document.createElement("div");
   name.className="schedule-row-name";
-  name.textContent=entry.item.name||"이름 미확인";
-
-  const meta=document.createElement("div");
-  meta.className="schedule-row-meta";
-  meta.textContent=entry.accountName+" · "+entry.village+" · "+(entry.item.categoryName||"업그레이드");
-
+  name.textContent=entry.item.name;
+  const detail=document.createElement("div");
+  detail.className="schedule-row-meta";
+  detail.textContent=entry.accountName+" · "+entry.village;
   const progress=document.createElement("div");
   progress.className="schedule-progress";
-
   const fill=document.createElement("span");
   const total=Math.max(1,Number(entry.item.seconds||0)*1000);
-  const remaining=Math.max(0,entry.end-now);
-  const percent=Math.max(0,Math.min(100,Math.round((1-remaining/total)*100)));
-  fill.style.width=percent+"%";
+  fill.style.width=Math.max(0,Math.min(100,(1-(entry.end-now)/total)*100))+"%";
   progress.appendChild(fill);
-
-  main.append(name,meta,progress);
-
-  const time=document.createElement("div");
-  time.className="schedule-row-time";
-  time.textContent=formatTime(entry.end-now);
-
-  row.append(rank,icon,main,time);
+  main.append(name,detail,progress);
+  const remain=document.createElement("div");
+  remain.className="schedule-row-time";
+  remain.textContent=formatTime(entry.end-now);
+  row.append(rank,icon,main,remain);
   list.appendChild(row);
  });
 }
 
 function render(){
  if(!accounts.length)return;
-
  renderAllAccountSchedule();
 
- const account=currentAccount();
- updateBuilderManager();
- updateVillageTabLevels(account);
-
- const upgrades=account.upgrades||[];
+ const a=currentAccount(),upgrades=a.upgrades||[];
  const now=Date.now();
  const main=upgrades.filter(x=>x.village==="main");
  const builder=upgrades.filter(x=>x.village==="builder");
+
+ updateBuilderManager();
+ updateVillageTabLevels(a);
+ renderHeroes(a);
 
  document.getElementById("mainTab").classList.toggle("active",currentVillage==="main");
  document.getElementById("builderTab").classList.toggle("active",currentVillage==="builder");
@@ -971,25 +845,20 @@ function render(){
  const research=activeItems.filter(x=>researchCategories.includes(x.category)).length;
  const pets=activeItems.filter(x=>x.category==="pets").length;
 
- const selectedBuilderCount=currentVillage==="main"?Number(account.mainBuilderCount):Number(account.builderBaseBuilderCount);
- const selectedBuilderTotal=currentVillage==="main"?
-  [2,3,4,5,6].includes(selectedBuilderCount):
-  [1,2,3].includes(selectedBuilderCount);
-
- const selectedWorking=getWorkingBuilderCount(account,currentVillage);
- const selectedIdle=selectedBuilderTotal?
-  " · 노는 장인 "+Math.max(0,selectedBuilderCount-selectedWorking)+"명":
-  " · 장인 수 미설정";
+ const count=currentVillage==="main"?Number(a.mainBuilderCount):Number(a.builderBaseBuilderCount);
+ const configured=currentVillage==="main"?[2,3,4,5,6].includes(count):[1,2,3].includes(count);
+ const working=getWorkingBuilderCount(a,currentVillage);
 
  document.getElementById("summary").textContent=
-  account.name+" / 🔨 일하는 장인 "+selectedWorking+"명"+selectedIdle+
-  (currentVillage==="main"?" · 🔬 연구소 "+research+"개 · 🐾 펫 "+pets+"개":" · 🔬 연구소 "+research+"개");
+  a.name+" / 🔨 일하는 장인 "+working+"명"+
+  (configured?" · 노는 장인 "+Math.max(0,count-working)+"명":" · 장인 수 미설정")+
+  " · 🔬 연구소 "+research+"개"+
+  (currentVillage==="main"?" · 🐾 펫 "+pets+"개":"");
 
  updateAccountTabStatuses();
 
  const list=document.getElementById("upgradeList");
  list.innerHTML="";
-
  if(!selected.length){
   list.innerHTML='<div class="empty">현재 업그레이드 중인 항목이 없습니다.</div>';
   return;
@@ -999,98 +868,74 @@ function render(){
  const petItems=selected.filter(x=>x.category==="pets");
 
  const groups=currentVillage==="main"?[
-  {title:"🛠 본 마을 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>usesBuilder(x.category))},
+  {title:"🛠 본마을 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>usesBuilder(x.category))},
   {title:"🔬 연구소 업그레이드",sub:"유닛 · 마법 · 시즈 머신",items:researchItems},
   {title:"🐾 펫 업그레이드",sub:"펫 하우스",items:petItems}
  ]:[
   {title:"🛠 장인기지 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>["buildings2","traps2","heroes2"].includes(x.category))},
-  {title:"⚔ 장인기지 유닛 업그레이드",sub:"Builder Base Troops",items:researchItems}
+  {title:"⚔ 장인기지 유닛 업그레이드",sub:"유닛 연구",items:researchItems}
  ];
 
  groups.forEach(group=>{
   if(!group.items.length)return;
-
   const heading=document.createElement("div");
   heading.className="group-title";
   heading.textContent=group.title;
-
   const sub=document.createElement("span");
-  sub.className="group-sub";
-  sub.textContent=group.sub;
-  heading.appendChild(sub);
-  list.appendChild(heading);
+  sub.className="group-sub";sub.textContent=group.sub;
+  heading.appendChild(sub);list.appendChild(heading);
 
-  [...group.items].sort((a,b)=>a.endTime-b.endTime).forEach(item=>{
-   const remaining=item.endTime-now;
-   const isDone=remaining<=0;
-
+  [...group.items].sort((x,y)=>x.endTime-y.endTime).forEach(item=>{
+   const remaining=item.endTime-now,isDone=remaining<=0;
    const div=document.createElement("div");
    div.className="item"+(isDone?" done":"");
-   div.dataset.upgradeIndex=account.upgrades.indexOf(item);
+   div.dataset.upgradeIndex=a.upgrades.indexOf(item);
 
-   const icon=makeIcon(item);
    const content=document.createElement("div");
    content.className="item-content";
-
    const category=document.createElement("div");
    category.className="category";
    category.textContent=categories[item.category]||item.categoryName;
-
    const name=document.createElement("div");
-   name.className="name";
-   name.textContent=item.name;
-
+   name.className="name";name.textContent=item.name;
    const timer=document.createElement("div");
    timer.className="timer";
    timer.textContent=isDone?"✓ 완료":formatTime(remaining);
-
    const detail=document.createElement("div");
    detail.className="detail";
    detail.textContent="레벨: "+item.level+" / ID: "+item.id;
-
    content.append(category,name,timer,detail);
-   div.append(icon,content);
+   div.append(makeIcon(item),content);
    list.appendChild(div);
   });
  });
 }
 
-/* 이벤트 연결 */
+/* 이벤트 */
 document.getElementById("deleteAccountBtn").addEventListener("click",deleteAccount);
 document.getElementById("resetCurrentAccountBtn").addEventListener("click",clearCurrent);
 
-/* 시작 */
 initialize();
 loadMapping();
 
-/* 타이머 - 화면과 아이콘 유지, 숫자만 갱신 */
-setInterval(function(){
+setInterval(()=>{
  try{
   const now=Date.now();
-
   document.querySelectorAll("#upgradeList .item").forEach(item=>{
    const timer=item.querySelector(".timer");
    if(!timer)return;
-
    const index=Number(item.dataset.upgradeIndex);
    const upgrade=currentAccount().upgrades[index];
-
    if(!upgrade)return;
-
    const remaining=Number(upgrade.endTime)-now;
    const done=remaining<=0;
-
    timer.textContent=done?"✓ 완료":formatTime(remaining);
    item.classList.toggle("done",done);
   });
-
   if(document.getElementById("view-completed").classList.contains("active")){
    renderAllAccountSchedule();
   }
-
- }catch(e){
-  console.error("타이머 갱신 오류:",e);
- }
+ }catch(e){console.error(e)}
 },1000);
 </script>
 </body>
