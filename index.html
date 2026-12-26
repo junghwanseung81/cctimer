@@ -744,7 +744,9 @@ function renderHeroes(account){
   const status=document.createElement("div");
   status.className="hero-card-category";
 
-  if(hero.timer && hero.timer>0){
+  const timer=Number(hero.timer)||0;
+
+  if(timer>0){
    status.textContent="🔨 업글 중";
    status.style.color="#f0ad4e";
   }else{
