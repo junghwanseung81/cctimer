@@ -999,11 +999,11 @@ function render(){
  const petItems=selected.filter(x=>x.category==="pets");
 
  const groups=currentVillage==="main"?[
-  {title:"🛠 장인 사용 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>usesBuilder(x.category))},
+  {title:"🛠 본 마을 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>usesBuilder(x.category))},
   {title:"🔬 연구소 업그레이드",sub:"유닛 · 마법 · 시즈 머신",items:researchItems},
   {title:"🐾 펫 업그레이드",sub:"펫 하우스",items:petItems}
  ]:[
-  {title:"🛠 장인 사용 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>["buildings2","traps2","heroes2"].includes(x.category))},
+  {title:"🛠 장인 마을 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>["buildings2","traps2","heroes2"].includes(x.category))},
   {title:"⚔ 장인기지 유닛 업그레이드",sub:"Builder Base Troops",items:researchItems}
  ];
 
