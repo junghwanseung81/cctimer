@@ -1034,7 +1034,7 @@ function render(){
 
    const category=document.createElement("div");
    category.className="category";
-   category.textContent=item.categoryName;
+   category.textContent=categories[item.category]||item.categoryName;
 
    const name=document.createElement("div");
    name.className="name";
