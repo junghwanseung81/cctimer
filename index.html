@@ -620,6 +620,7 @@ function importJSON(){
        name:getName(item.data),
        category,
        level:item.lvl,
+       timer:item.timer || 0,
        village:villageOf[category]
       });
      }
@@ -740,11 +741,22 @@ function renderHeroes(account){
   level.className="hero-card-level";
   level.textContent="Lv. "+hero.level;
 
+  const status=document.createElement("div");
+  status.className="hero-card-category";
+
+  if(hero.timer && hero.timer>0){
+   status.textContent="🔨 업글 중";
+   status.style.color="#f0ad4e";
+  }else{
+   status.textContent="사용 가능";
+   status.style.color="#6bcf8b";
+  }
+
   const type=document.createElement("div");
   type.className="hero-card-category";
   type.textContent=hero.category==="heroes2"?"장인기지 영웅":"본마을 영웅";
 
-  card.append(name,level,type);
+  card.append(name,level,status,type);
   list.appendChild(card);
  });
 }
