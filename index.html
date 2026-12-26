@@ -435,7 +435,6 @@ function updateBuilderManager(){
  document.getElementById("mainIdleBuilderCount").parentElement.classList.toggle("over",mainConfigured&&mainWorking>mainCount);
  document.getElementById("bbIdleBuilderCount").parentElement.classList.toggle("over",bbConfigured&&bbWorking>bbCount);
 
- document.getElementById("builderManagerFoot").textContent="";
  document.getElementById("bbBuilderManagerFoot").textContent=
   !bbConfigured?"장인마을 장인 수를 선택하면 장인마을 진행 업그레이드만 계산합니다.":
   bbWorking>bbCount?"⚠ 장인마을 진행 중 업그레이드가 설정 장인 수보다 "+(bbWorking-bbCount)+"개 많습니다.":
