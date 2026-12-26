@@ -163,8 +163,8 @@ button:disabled{opacity:.4}
  <div class="builder-manager">
   <div class="builder-manager-head">
    <div>
-    <div class="builder-manager-title">🔨 장인마을 장인 수 설정</div>
-    <div class="builder-manager-note">장인마을 건물·함정·영웅 업그레이드만 계산합니다. 장인기지 유닛 연구는 제외됩니다.</div>
+    <div class="builder-manager-title">🔨 장인기지 장인 수 설정</div>
+    <div class="builder-manager-note">장인기지 건물·함정·영웅 업그레이드만 계산합니다. 장인기지 유닛 연구는 제외됩니다.</div>
    </div>
    <span id="bbBuilderSettingLabel" class="status">미설정</span>
   </div>
@@ -177,7 +177,7 @@ button:disabled{opacity:.4}
    <div class="builder-stat working"><span>일하는 장인</span><strong id="bbWorkingBuilderCount">-</strong></div>
    <div class="builder-stat idle"><span>노는 장인</span><strong id="bbIdleBuilderCount">-</strong></div>
   </div>
-  <div id="bbBuilderManagerFoot" class="builder-manager-foot">장인마을 장인 수를 별도로 설정하세요.</div>
+  <div id="bbBuilderManagerFoot" class="builder-manager-foot">장인기지 장인 수를 별도로 설정하세요.</div>
  </div>
 </div>
 
@@ -208,7 +208,7 @@ button:disabled{opacity:.4}
  <div class="schedule-head">
   <div>
    <b>🏆 완료 예정 통합 순위</b>
-   <div class="schedule-caption">등록된 모든 계정의 본마을 · 장인마을 중 완료가 가장 빠른 업그레이드 TOP 5만 표시합니다.</div>
+   <div class="schedule-caption">등록된 모든 계정의 본마을 · 장인기지 중 완료가 가장 빠른 업그레이드 TOP 5만 표시합니다.</div>
   </div>
   <button class="secondary" type="button" onclick="renderAllAccountSchedule()">↻ 갱신</button>
  </div>
@@ -234,7 +234,7 @@ button:disabled{opacity:.4}
  </div>
  <div class="tabs">
   <button id="mainTab" class="tab active" type="button" onclick="selectVillage('main')">🏰 본마을</button>
-  <button id="builderTab" class="tab" type="button" onclick="selectVillage('builder')">🔨 장인마을</button>
+  <button id="builderTab" class="tab" type="button" onclick="selectVillage('builder')">🔨 장인기지</button>
  </div>
  <div id="summary" class="status"></div>
  <div id="upgradeList"></div>
@@ -276,10 +276,10 @@ const categories={
  spells:"마법",
  pets:"펫",
  equipment:"영웅 장비",
- buildings2:"장인마을 건물",
- traps2:"장인마을 함정",
- units2:"장인마을 유닛",
- heroes2:"장인마을 영웅"
+ buildings2:"장인기지 건물",
+ traps2:"장인기지 함정",
+ units2:"장인기지 유닛",
+ heroes2:"장인기지 영웅"
 };
 
 const villageOf={
@@ -436,9 +436,9 @@ function updateBuilderManager(){
  document.getElementById("bbIdleBuilderCount").parentElement.classList.toggle("over",bbConfigured&&bbWorking>bbCount);
 
  document.getElementById("bbBuilderManagerFoot").textContent=
-  !bbConfigured?"장인마을 장인 수를 선택하면 장인마을 진행 업그레이드만 계산합니다.":
-  bbWorking>bbCount?"⚠ 장인마을 진행 중 업그레이드가 설정 장인 수보다 "+(bbWorking-bbCount)+"개 많습니다.":
-  "장인마을 장인 현황은 본마을과 별도로 계산됩니다.";
+  !bbConfigured?"장인기지 장인 수를 선택하면 장인기지 진행 업그레이드만 계산합니다.":
+  bbWorking>bbCount?"⚠ 장인기지 진행 중 업그레이드가 설정 장인 수보다 "+(bbWorking-bbCount)+"개 많습니다.":
+  "장인기지 장인 현황은 본마을과 별도로 계산됩니다.";
 
  const mainFoot=document.querySelector("#mainBuilderCountOptions").parentElement.querySelector(".builder-manager-foot");
  if(mainFoot){
@@ -749,7 +749,7 @@ function importJSON(){
   render();
   saveData();
 
-  alert("입력 완료!\n본마을: "+result.filter(x=>x.village==="main").length+"개\n장인마을: "+result.filter(x=>x.village==="builder").length+"개");
+  alert("입력 완료!\n본마을: "+result.filter(x=>x.village==="main").length+"개\n장인기지: "+result.filter(x=>x.village==="builder").length+"개");
  }catch(e){
   alert("JSON 처리 오류: "+e.message);
  }
@@ -835,7 +835,7 @@ function updateVillageTabLevels(account){
  const builderButton=document.getElementById("builderTab");
  [
   [mainButton,"🏰 본마을",account.mainHallLevel,"TH"],
-  [builderButton,"🔨 장인마을",account.builderHallLevel,"BH"]
+  [builderButton,"🔨 장인기지",account.builderHallLevel,"BH"]
  ].forEach(([button,label,level,prefix])=>{
   button.innerHTML="";
   button.append(document.createTextNode(label+" "));
@@ -858,7 +858,7 @@ function renderAllAccountSchedule(){
     accountIndex:index,
     accountName:account.name||((index+1)+"번 계정"),
     item,end,
-    village:item.village==="builder"?"장인마을":"본마을"
+    village:item.village==="builder"?"장인기지":"본마을"
    });
   });
  });
@@ -1003,7 +1003,7 @@ function render(){
   {title:"🔬 연구소 업그레이드",sub:"유닛 · 마법 · 시즈 머신",items:researchItems},
   {title:"🐾 펫 업그레이드",sub:"펫 하우스",items:petItems}
  ]:[
-  {title:"🛠 장인 마을 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>["buildings2","traps2","heroes2"].includes(x.category))},
+  {title:"🛠 장인기지 업그레이드",sub:"건물 · 함정 · 영웅",items:selected.filter(x=>["buildings2","traps2","heroes2"].includes(x.category))},
   {title:"⚔ 장인기지 유닛 업그레이드",sub:"Builder Base Troops",items:researchItems}
  ];
 
