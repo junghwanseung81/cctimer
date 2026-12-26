@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -91,7 +90,6 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .bottom-nav button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);color:#352306}
 .bottom-nav button span{display:block;font-size:18px;margin-bottom:2px}
 
-/* 영웅 정보 추가 */
 .hero-panel{background:linear-gradient(145deg,#202d43,#182333);border:1px solid #65748b;border-radius:12px;padding:13px;margin:12px 0}
 .hero-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .hero-heading b{color:#ffd36a;font-size:16px}
@@ -102,7 +100,11 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .hero-card-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere;color:#fff}
 .hero-card-level{font-size:17px;color:#ffd36a;font-weight:bold;margin-top:7px}
 .hero-card-category{font-size:10px;color:#aebbd0;margin-top:4px}
+.hero-status{font-size:11px;font-weight:bold;margin-top:7px;padding:5px 3px;border-radius:6px;background:#202a3b}
+.hero-status.working{color:#f0ad4e}
+.hero-status.available{color:#6bcf8b}
 .hero-empty{color:#9ba9bb;text-align:center;padding:18px;font-size:13px}
+
 @media(max-width:520px){
  .bottom-nav button{font-size:11px;min-height:52px}
  .schedule-stats{gap:5px}
@@ -238,7 +240,6 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
   <button id="builderTab" class="tab" onclick="selectVillage('builder')">🔨 장인기지</button>
  </div>
 
- <!-- 영웅 정보 -->
  <div class="hero-panel">
   <div class="hero-heading">
    <b>🦸 영웅 레벨 정보</b>
@@ -342,9 +343,20 @@ function initialize(){
  accounts.forEach(a=>{
   if(!Array.isArray(a.upgrades))a.upgrades=[];
   if(!Array.isArray(a.heroLevels))a.heroLevels=[];
-  if(a.mainBuilderCount==null&&a.builderCount!=null)a.mainBuilderCount=Number(a.builderCount);
+
+  if(a.mainBuilderCount==null&&a.builderCount!=null)
+   a.mainBuilderCount=Number(a.builderCount);
+
   a.mainBuilderCount=[2,3,4,5,6].includes(Number(a.mainBuilderCount))?Number(a.mainBuilderCount):null;
   a.builderBaseBuilderCount=[1,2,3].includes(Number(a.builderBaseBuilderCount))?Number(a.builderBaseBuilderCount):null;
+
+  /* 기존 저장 데이터의 영웅 종료 시간 보정 */
+  a.heroLevels.forEach(hero=>{
+   if(hero.endTime===undefined||hero.endTime===null){
+    const timer=Number(hero.timer)||0;
+    hero.endTime=timer>0?(Number(a.timestamp)||Date.now())+timer*1000:0;
+   }
+  });
  });
 
  renderAccounts();
@@ -612,15 +624,17 @@ function importJSON(){
    json[category].forEach(item=>{
     if(!item||item.data===undefined)return;
 
-    /* 영웅 레벨은 타이머가 없어도 별도 저장 */
+    /* 영웅 정보 및 업그레이드 종료 시간 저장 */
     if(category==="heroes"||category==="heroes2"){
      if(item.lvl!==undefined){
+      const heroTimer=Number(item.timer)||0;
       heroLevels.push({
        id:String(item.data),
        name:getName(item.data),
        category,
        level:item.lvl,
-       timer:item.timer || 0,
+       timer:heroTimer,
+       endTime:heroTimer>0?timestamp+heroTimer*1000:0,
        village:villageOf[category]
       });
      }
@@ -706,6 +720,12 @@ function updateVillageTabLevels(a){
  });
 }
 
+/* 영웅 업그레이드 상태 판정 */
+function isHeroUpgrading(hero){
+ const endTime=Number(hero.endTime)||0;
+ return endTime>Date.now();
+}
+
 /* 영웅 정보 표시 */
 function renderHeroes(account){
  const list=document.getElementById("heroList");
@@ -742,16 +762,14 @@ function renderHeroes(account){
   level.textContent="Lv. "+hero.level;
 
   const status=document.createElement("div");
-  status.className="hero-card-category";
+  status.className="hero-status";
 
-  const timer=Number(hero.timer)||0;
-
-  if(timer>0){
+  if(isHeroUpgrading(hero)){
    status.textContent="🔨 업글 중";
-   status.style.color="#f0ad4e";
+   status.classList.add("working");
   }else{
-   status.textContent="사용 가능";
-   status.style.color="#6bcf8b";
+   status.textContent="✓ 사용 가능";
+   status.classList.add("available");
   }
 
   const type=document.createElement("div");
@@ -935,6 +953,7 @@ loadMapping();
 setInterval(()=>{
  try{
   const now=Date.now();
+
   document.querySelectorAll("#upgradeList .item").forEach(item=>{
    const timer=item.querySelector(".timer");
    if(!timer)return;
@@ -946,6 +965,12 @@ setInterval(()=>{
    timer.textContent=done?"✓ 완료":formatTime(remaining);
    item.classList.toggle("done",done);
   });
+
+  /* 영웅 업그레이드 완료 상태도 실시간 갱신 */
+  if(document.getElementById("view-upgrades").classList.contains("active")){
+   renderHeroes(currentAccount());
+  }
+
   if(document.getElementById("view-completed").classList.contains("active")){
    renderAllAccountSchedule();
   }
