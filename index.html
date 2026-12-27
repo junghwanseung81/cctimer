@@ -278,11 +278,11 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
   <div class="top"><b>🏰 건물 정보 현황</b><button class="secondary" onclick="renderBuildings(currentAccount())">새로고침</button></div>
   <div id="buildingAccountLabel" class="status">현재 계정 건물 목록</div>
   <div class="tabs"><button id="buildingMainTab" class="tab active" onclick="selectBuildingVillage('main')">🏰 본마을</button><button id="buildingBuilderTab" class="tab" onclick="selectBuildingVillage('builder')">🔨 장인기지</button></div>
-  <div class="building-summary"><div class="building-stat"><strong id="buildingTotal">0</strong><span>ID·레벨 조합</span></div><div class="building-stat"><strong id="buildingCount">0</strong><span>총 배치 수</span></div><div class="building-stat"><strong id="buildingDefense">0</strong><span>방어 시설</span></div><div class="building-stat"><strong id="buildingTraps">0</strong><span>함정</span></div></div>
+  <div class="building-summary"><div class="building-stat"><strong id="buildingTotal">0</strong><span>건물 종류</span></div><div class="building-stat"><strong id="buildingCount">0</strong><span>총 배치 수</span></div><div class="building-stat"><strong id="buildingDefense">0</strong><span>방어 시설</span></div><div class="building-stat"><strong id="buildingTraps">0</strong><span>함정</span></div></div>
   <div class="building-toolbar"><input id="buildingSearch" class="building-search" type="search" placeholder="건물 이름 또는 ID 검색" oninput="renderBuildings(currentAccount())"></div>
   <div class="building-filter"><button class="active" data-building-filter="all" onclick="setBuildingFilter('all')">전체</button><button data-building-filter="defense" onclick="setBuildingFilter('defense')">방어 시설</button><button data-building-filter="trap" onclick="setBuildingFilter('trap')">함정</button><button data-building-filter="other" onclick="setBuildingFilter('other')">기타 건물</button></div>
   <div id="buildingList"><div class="building-empty">계정 JSON을 불러오면 건물과 함정이 표시됩니다.</div></div>
-  <div class="status" style="margin-top:12px">※ 계정 선택 탭에서 JSON을 가져오면 buildings / traps / buildings2 / traps2 배열을 읽습니다. 이미지 출처: ClashKing Assets. 이름 또는 이미지가 확인되지 않는 ID는 번호로 표시됩니다.</div>
+  <div class="status" style="margin-top:12px">※ 건물 종류별로 묶고, 아래에 레벨별 수량을 각각 표시합니다. 예: Lv.17 · 3개 / Lv.18 · 2개. 이전 버전에서 이미 합쳐 저장된 데이터는 원본 JSON을 다시 가져와야 레벨별 수량이 복원됩니다. 이미지 출처: ClashKing Assets.</div>
  </div>
 </section>
 </div>
@@ -538,11 +538,32 @@ function renderBuildings(account){
  const list=document.getElementById("buildingList");if(!list||!account)return;
  const all=(account.buildingItems||[]).filter(x=>x.village===buildingVillage);const q=(document.getElementById("buildingSearch")?.value||"").trim().toLowerCase();
  document.getElementById("buildingMainTab").classList.toggle("active",buildingVillage==="main");document.getElementById("buildingBuilderTab").classList.toggle("active",buildingVillage==="builder");
- document.getElementById("buildingAccountLabel").textContent=account.name+" · "+(buildingVillage==="main"?"본마을":"장인기지")+" 건물 및 함정";
- const defenses=all.filter(isDefenseBuilding),traps=all.filter(x=>x.isTrap);document.getElementById("buildingTotal").textContent=all.length;document.getElementById("buildingCount").textContent=all.reduce((n,x)=>n+(Number(x.count)||1),0);document.getElementById("buildingDefense").textContent=defenses.reduce((n,x)=>n+(Number(x.count)||1),0);document.getElementById("buildingTraps").textContent=traps.reduce((n,x)=>n+(Number(x.count)||1),0);
- const filtered=all.filter(x=>{const defense=isDefenseBuilding(x);const match=buildingFilter==="all"||(buildingFilter==="trap"&&x.isTrap)||(buildingFilter==="defense"&&defense)||(buildingFilter==="other"&&!x.isTrap&&!defense);const text=[x.id,x.name,x.assetName,x.categoryName].join(" ").toLowerCase();return match&&(!q||text.includes(q));}).sort((a,b)=>Number(b.level)-Number(a.level)||a.name.localeCompare(b.name,"ko"));
- list.innerHTML="";if(!all.length){list.innerHTML='<div class="building-empty">이 계정의 건물 데이터가 없습니다.<br>계정 선택 탭에서 게임 JSON을 다시 가져와 주세요.</div>';return;}if(!filtered.length){list.innerHTML='<div class="building-empty">검색 결과가 없습니다.</div>';return;}
- const grid=document.createElement("div");grid.className="building-grid";filtered.forEach(item=>{const card=document.createElement("div");card.className="building-card"+(item.isTrap?" trap":"");const iconItem={name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.category,level:item.level,fallbackIcon:item.isTrap?"💣":"🏰",alt:item.name};card.appendChild(makeIcon(iconItem));const main=document.createElement("div");main.className="building-card-main";const name=document.createElement("div");name.className="building-card-name";name.textContent=item.name;const en=document.createElement("div");en.className="building-card-en";en.textContent=item.categoryName+(item.assetName?" · "+item.assetName:" · 이름 매핑 확인 필요");const meta=document.createElement("div");meta.className="building-card-meta";[["레벨 "+(item.level||"-"),"level"],["개수 "+item.count,""],["ID "+item.id,""]].forEach(([v,c])=>{const chip=document.createElement("span");chip.className="building-chip "+c;chip.textContent=v;meta.appendChild(chip);});main.append(name,en,meta);card.appendChild(main);grid.appendChild(card);});list.appendChild(grid);
+ document.getElementById("buildingAccountLabel").textContent=account.name+" · "+(buildingVillage==="main"?"본마을":"장인기지")+" 건물 및 함정 (레벨별 수량)";
+ const defenses=all.filter(isDefenseBuilding),traps=all.filter(x=>x.isTrap);
+ const uniqueBuildings=new Set(all.map(x=>x.category+":"+x.id));
+ document.getElementById("buildingTotal").textContent=uniqueBuildings.size;
+ document.getElementById("buildingCount").textContent=all.reduce((n,x)=>n+(Number(x.count)||1),0);
+ document.getElementById("buildingDefense").textContent=defenses.reduce((n,x)=>n+(Number(x.count)||1),0);
+ document.getElementById("buildingTraps").textContent=traps.reduce((n,x)=>n+(Number(x.count)||1),0);
+ const filtered=all.filter(x=>{const defense=isDefenseBuilding(x);const match=buildingFilter==="all"||(buildingFilter==="trap"&&x.isTrap)||(buildingFilter==="defense"&&defense)||(buildingFilter==="other"&&!x.isTrap&&!defense);const text=[x.id,x.name,x.assetName,x.categoryName].join(" ").toLowerCase();return match&&(!q||text.includes(q));});
+ const groups=new Map();filtered.forEach(item=>{const key=item.category+":"+item.id;if(!groups.has(key))groups.set(key,{...item,levels:new Map()});const g=groups.get(key);const lv=Number(item.level)||0;g.levels.set(lv,(g.levels.get(lv)||0)+(Number(item.count)||1));});
+ const grouped=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,"ko")||a.id.localeCompare(b.id));
+ list.innerHTML="";if(!all.length){list.innerHTML='<div class="building-empty">이 계정의 건물 데이터가 없습니다.<br>계정 선택 탭에서 게임 JSON을 다시 가져와 주세요.</div>';return;}if(!grouped.length){list.innerHTML='<div class="building-empty">검색 결과가 없습니다.</div>';return;}
+ const grid=document.createElement("div");grid.className="building-grid";
+ grouped.forEach(item=>{
+  const card=document.createElement("div");card.className="building-card"+(item.isTrap?" trap":"");
+  const iconItem={name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.category,level:Math.max(...item.levels.keys()),fallbackIcon:item.isTrap?"💣":"🏰",alt:item.name};card.appendChild(makeIcon(iconItem));
+  const main=document.createElement("div");main.className="building-card-main";
+  const name=document.createElement("div");name.className="building-card-name";name.textContent=item.name;
+  const en=document.createElement("div");en.className="building-card-en";en.textContent=item.categoryName+(item.assetName?" · "+item.assetName:" · 이름 매핑 확인 필요");
+  const meta=document.createElement("div");meta.className="building-card-meta";
+  const total=[...item.levels.values()].reduce((a,b)=>a+b,0);
+  [["총 "+total+"개",""],["ID "+item.id,""]].forEach(([v,c])=>{const chip=document.createElement("span");chip.className="building-chip "+c;chip.textContent=v;meta.appendChild(chip);});
+  const levelRows=document.createElement("div");levelRows.className="building-card-meta";levelRows.style.marginTop="6px";
+  [...item.levels.entries()].sort((a,b)=>a[0]-b[0]).forEach(([level,count])=>{const chip=document.createElement("span");chip.className="building-chip level";chip.textContent=(level?"Lv. "+level:"레벨 미상")+" · "+count+"개";levelRows.appendChild(chip);});
+  main.append(name,en,meta,levelRows);card.appendChild(main);grid.appendChild(card);
+ });
+ list.appendChild(grid);
 }
 
 function importJSON(){
