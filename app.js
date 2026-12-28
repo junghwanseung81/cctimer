@@ -155,6 +155,19 @@ function selectInfoTab(tab){
  }
 }
 
+function selectUpgradeSubtab(tab){
+ if(!["status","cost"].includes(tab))return;
+ const status=document.getElementById("upgradeStatusPanel");
+ const cost=document.getElementById("upgradeCostPanel");
+ const statusButton=document.getElementById("upgradeStatusTab");
+ const costButton=document.getElementById("upgradeCostTab");
+ if(status)status.classList.toggle("active",tab==="status");
+ if(cost)cost.classList.toggle("active",tab==="cost");
+ if(statusButton)statusButton.classList.toggle("active",tab==="status");
+ if(costButton)costButton.classList.toggle("active",tab==="cost");
+ if(tab==="cost")renderUpgradePriority();
+}
+
 function switchMainView(view){
  if(!["home","completed","upgrades","heroes","settings"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
