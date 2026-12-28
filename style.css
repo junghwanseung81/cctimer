@@ -382,3 +382,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .cct-priority-discount-row #cctGoldPass{flex:0 1 180px;min-width:110px}
 .cct-priority-discount-row #cctRefreshPriority{white-space:nowrap}
 @media(max-width:520px){.cct-priority-discount-row #cctGoldPass{flex:1;min-width:0}.cct-priority-discount-row .cct-goldpass-label{width:auto;margin:0}}
+
+
+/* 정렬 글자 크기를 골드패스 글자와 동일하게 */
+.cct-priority-filter-row label{font-size:12px;font-weight:800;color:#f4d58a;white-space:nowrap}
