@@ -265,7 +265,7 @@ async function loadBuildingStaticData(){
 async function loadMapping(){
  const status=document.getElementById("mappingStatus");
  try{
-  const rawUrl="https://gist.githubusercontent.com/rahulkhatri137/"+GIST_ID+"/raw/cocMapping.json";
+  const rawUrl="https://gist.githubusercontent.com/rahulkhatri137/"+GIST_ID+"/raw/6a5b8921180eed47fdf7dc7a95a8251cffbb79d0/cocMapping.json";
   const r=await fetch(rawUrl,{cache:"no-store"});
   if(!r.ok)throw new Error("매핑 원본 다운로드 실패 (HTTP "+r.status+")");
   const data=await r.json();
