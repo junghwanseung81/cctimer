@@ -248,3 +248,19 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 #upgradeStatusPanel .village-choice-title{font-size:15px;font-weight:900}
 #upgradeStatusPanel .village-choice-desc{font-size:10px;font-weight:600;opacity:.78}
 @media(max-width:520px){#upgradeStatusPanel .village-choice{min-height:100px;padding:10px 5px}#upgradeStatusPanel .village-choice-icon{font-size:26px}}
+
+
+/* 본마을 / 장인기지 선택 카드 색상: 밝은 흰색 계열 완화 */
+#upgradeStatusPanel .village-choice{
+  background:#27364a;
+  border:1px solid #53647d;
+  color:#d6dfeb;
+  box-shadow:none;
+}
+#upgradeStatusPanel .village-choice.active{
+  background:#76551f;
+  border:2px solid #b98b3e;
+  color:#fff0cf;
+  box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+#upgradeStatusPanel .village-choice.active .village-choice-desc{color:#f0d9ad;opacity:1}
