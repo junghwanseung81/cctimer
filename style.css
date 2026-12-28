@@ -84,8 +84,8 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 #view-home{min-height:calc(100vh - 150px)}
 .bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:9px max(14px,calc((100vw - 950px)/2)) calc(9px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#26364c,#182435);border-top:1px solid #64758d;box-sizing:border-box}
-.bottom-nav button{flex:1 1 0;min-width:0;width:0;margin:0;min-height:54px;border:1px solid #64758d;border-radius:10px;background:linear-gradient(145deg,#26364c,#182435);color:#dce5f2;font-size:11px;font-weight:800;padding:7px 1px;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.bottom-nav button.active{background:linear-gradient(145deg,#26364c,#182435);border-color:#8da0b8;color:#fff}
+.bottom-nav button{flex:1 1 0;min-width:0;width:0;margin:0;min-height:54px;border:1px solid #53647d;border-radius:10px;background:#303c50;color:#dce5f2;font-size:11px;font-weight:800;padding:7px 1px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.bottom-nav button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);border-color:#fff0bd;color:#352306}
 .bottom-nav button span{display:block;font-size:18px;margin-bottom:2px}
 /* 영웅 정보 */
 .hero-panel{background:linear-gradient(145deg,#202d43,#182333);border:1px solid #65748b;border-radius:12px;padding:13px;margin:12px 0}
