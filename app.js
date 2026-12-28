@@ -132,11 +132,27 @@ const HERO_EMOJI={barbarian_king:"👑",archer_queen:"🏹",minion_prince:"🪽"
 
 let currentInfoTab="heroes";
 function selectInfoTab(tab){
- if(!["heroes","equipment","pets","buildings"].includes(tab))return;
+ const allowed=["heroes","equipment","pets","buildings"];
+ if(!allowed.includes(tab))return;
  currentInfoTab=tab;
  const ids={heroes:"info-heroes",equipment:"info-equipment",pets:"info-pets",buildings:"info-buildings"};
- Object.entries(ids).forEach(([key,id])=>document.getElementById(id)?.classList.toggle("active",key===tab));
- document.querySelectorAll(".info-tabs [data-info-tab]").forEach(b=>b.classList.toggle("active",b.dataset.infoTab===tab));
+ Object.entries(ids).forEach(([key,id])=>{
+  const panel=document.getElementById(id);
+  if(panel)panel.classList.toggle("active",key===tab);
+ });
+ document.querySelectorAll(".info-tabs [data-info-tab]").forEach(button=>{
+  const selected=button.dataset.infoTab===tab;
+  button.classList.toggle("active",selected);
+  button.setAttribute("aria-selected",selected?"true":"false");
+  button.setAttribute("role","tab");
+ });
+ const account=currentAccount();
+ if(account){
+  if(tab==="heroes")renderHeroes(account);
+  if(tab==="equipment")renderEquipment(account);
+  if(tab==="pets")renderPets(account);
+  if(tab==="buildings")renderBuildings(account);
+ }
 }
 
 function switchMainView(view){
