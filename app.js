@@ -130,15 +130,12 @@ const HERO_ORDER=["barbarian_king","archer_queen","minion_prince","grand_warden"
 const HERO_EMOJI={barbarian_king:"👑",archer_queen:"🏹",minion_prince:"🪽",grand_warden:"🧙",royal_champion:"🛡️",dragon_duke:"🐉",unknown:"❔"};
 
 function switchMainView(view){
- if(!["accounts","completed","upgrades","heroes","equipment","pets","buildings"].includes(view))return;
+ if(!["accounts","completed","upgrades","heroes"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
- if(view==="heroes")renderHeroes(currentAccount());
- if(view==="equipment")renderEquipment(currentAccount());
- if(view==="pets")renderPets(currentAccount());
- if(view==="buildings")renderBuildings(currentAccount());
+ if(view==="heroes"){renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());}
 }
 function newAccount(number){return {id:"account_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:number+"번 계정",tag:"",mainHallLevel:null,builderHallLevel:null,builderCount:null,mainBuilderCount:null,builderBaseBuilderCount:null,upgrades:[],heroLevels:[],equipmentLevels:[],petLevels:[],buildingItems:[],timestamp:null,updatedAt:null};}
 function initialize(){
