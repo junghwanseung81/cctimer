@@ -130,7 +130,7 @@ const HERO_ORDER=["barbarian_king","archer_queen","minion_prince","grand_warden"
 const HERO_EMOJI={barbarian_king:"👑",archer_queen:"🏹",minion_prince:"🪽",grand_warden:"🧙",royal_champion:"🛡️",dragon_duke:"🐉",unknown:"❔"};
 
 function switchMainView(view){
- if(!["accounts","completed","upgrades","heroes"].includes(view))return;
+ if(!["home","completed","upgrades","heroes","settings"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  if(view==="completed")renderAllAccountSchedule();
