@@ -203,36 +203,13 @@ async function loadBuildingStaticData(){
   buildingMetaMapping={...buildingMetaMapping};
   const add=(arr,kind)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{const id=item?._id??item?.dataId??item?.id;if(id===undefined)return;buildingMetaMapping[String(id)]={...(buildingMetaMapping[String(id)]||{}),...item,_sourceKind:kind};if(item.name&&!mapping[String(id)])mapping[String(id)]=item.name;if(item.name&&!assetMapping[String(id)])assetMapping[String(id)]=item.name;});};
   add(data.buildings,"building");add(data.traps,"trap");
-  // ClashKing static_data의 레벨별 원본 build_cost/build_time을 업그레이드 완료 레벨 기준으로 자동 변환한다.
-  const generated=[];
-  const addCosts=(arr,kind)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{const id=item?._id??item?.dataId??item?.id;if(id===undefined||item.village==="builder")return;const resource=String(item.upgrade_resource||"Gold").toLowerCase().includes("dark")?"darkElixir":String(item.upgrade_resource||"Gold").toLowerCase().includes("elixir")?"elixir":"gold";(item.levels||[]).forEach(lv=>{const level=Number(lv.level),cost=Number(lv.build_cost),timeSeconds=Number(lv.build_time);if(level<2||!Number.isFinite(cost)||!Number.isFinite(timeSeconds))return;generated.push({id:String(id),village:"main",level,resource,cost,timeSeconds,name:item.name});});});};
-  addCosts(data.buildings,"building");addCosts(data.traps,"trap");
-  // Builder Base는 별도 공개 레벨 데이터에서 가져오고, ClashKing ID-영문명 매핑으로 실제 계정 ID에 연결한다.
-  try{
-   const bbResponse=await fetch("https://raw.githubusercontent.com/GoblinsFarm/clash-of-clans-data/main/data/bb_buildings.json",{cache:"no-store"});
-   if(bbResponse.ok){const bbData=await bbResponse.json();const reverse=new Map();Object.entries(assetMapping).forEach(([id,name])=>{const key=String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"");if(key)reverse.set(key,String(id));});
-    (bbData.entries||[]).forEach(entry=>{const key=String(entry.slug||entry.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"");const id=reverse.get(key);if(!id)return;(entry.tables||[]).forEach(table=>(table.records||[]).forEach(rec=>{const amount=Number(rec.build_cost?.amount),time=Number(rec.build_time_seconds);const resource=String(rec.build_cost?.resource||"").toLowerCase().includes("elixir")?"elixir":"gold";const level=Number(rec.level);if(level>=2&&Number.isFinite(amount)&&Number.isFinite(time))generated.push({id,village:"builder",level,resource,cost:amount,timeSeconds:time,name:entry.name});}));});
-   }
-  }catch(bbError){console.warn("Builder Base cost data unavailable",bbError);}
-  if(generated.length){
-   let manual=false;try{const saved=localStorage.getItem(CCT_PRIORITY_DB_KEY);if(saved){const stored=cctNormalizeCosts(JSON.parse(saved));if(stored.length&&stored.every(record=>/^\d+$/.test(record.id))){cctPriorityCosts=stored;manual=true;}}}catch(e){}
-   if(!manual){cctPriorityCosts=generated;cctSetCostStatus("ClashKing 자동 비용표 연결 · "+generated.length.toLocaleString("ko-KR")+"개 레벨 데이터");}
-  }
   buildingStaticReady=true;
   const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · ClashKing 건물 분류 연결 "+Object.keys(buildingMetaMapping).length+"개";
-  accounts.forEach(a=>{
-   (a.upgrades||[]).forEach(x=>{const id=String(x.id),meta=buildingMetaMapping[id]||{};x.name=mapping[id]||meta.name||x.name||("ID "+id);x.assetName=assetMapping[id]||meta.name||x.assetName||"";});
-   (a.heroLevels||[]).forEach(x=>{const id=String(x.id);x.name=mapping[id]||x.name;x.assetName=assetMapping[id]||x.assetName||"";});
-   (a.buildingItems||[]).forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=mapping[String(x.id)]||meta.name||x.name||("건물 ID "+x.id);x.assetName=assetMapping[String(x.id)]||meta.name||x.assetName||"";x.staticType=meta.type||"";x.staticVillage=meta.village||"";});
-  });
-  renderUpgradePriority();
- }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";cctSetCostStatus("ClashKing 비용 데이터 연결 실패 · 인터넷 연결 확인");}
+  accounts.forEach(a=>(a.buildingItems||[]).forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||"";x.staticType=meta.type||"";x.staticVillage=meta.village||"";}));
+ }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";}
 }
 async function loadMapping(){
- const status=document.getElementById("mappingStatus");
- // 외부 Gist 매핑이 실패해도 ClashKing 원본 데이터/비용표/아이콘 연결은 독립적으로 진행한다.
- await loadBuildingStaticData();
- try{const r=await fetch("https://api.github.com/gists/"+GIST_ID,{cache:"no-store"});if(!r.ok)throw new Error("Gist 연결 실패");const gist=await r.json(),files=gist.files||{};let file=Object.values(files).find(f=>f.filename==="cocMapping.json");if(!file)file=Object.values(files).find(f=>f.filename.toLowerCase().endsWith(".json"));if(!file)throw new Error("매핑 파일 없음");let data;if(file.content)data=JSON.parse(file.content);else{const raw=await fetch(file.raw_url);if(!raw.ok)throw new Error("매핑 파일 다운로드 실패");data=await raw.json();}mapping={};assetMapping={};collectMappings(data);mappingReady=true;status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";await loadBuildingStaticData();accounts.forEach(a=>{a.upgrades.forEach(x=>{x.name=mapping[String(x.id)]||x.name;x.assetName=assetMapping[String(x.id)]||x.assetName||"";});a.heroLevels.forEach(x=>{x.name=mapping[String(x.id)]||x.name;x.assetName=assetMapping[String(x.id)]||x.assetName||"";});a.buildingItems.forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=mapping[String(x.id)]||meta.name||x.name;x.assetName=assetMapping[String(x.id)]||meta.name||x.assetName||"";x.staticType=meta.type||x.staticType||"";x.staticVillage=meta.village||x.staticVillage||"";});});render();if(document.getElementById("view-buildings").classList.contains("active"))renderBuildings(currentAccount());if(document.getElementById("view-heroes").classList.contains("active"))renderHeroes(currentAccount());}catch(e){status.textContent="⚠ 추가 이름 매핑 실패 (ClashKing 기본 데이터는 사용 가능): "+e.message;render();}
+ const status=document.getElementById("mappingStatus");try{const r=await fetch("https://api.github.com/gists/"+GIST_ID,{cache:"no-store"});if(!r.ok)throw new Error("Gist 연결 실패");const gist=await r.json(),files=gist.files||{};let file=Object.values(files).find(f=>f.filename==="cocMapping.json");if(!file)file=Object.values(files).find(f=>f.filename.toLowerCase().endsWith(".json"));if(!file)throw new Error("매핑 파일 없음");let data;if(file.content)data=JSON.parse(file.content);else{const raw=await fetch(file.raw_url);if(!raw.ok)throw new Error("매핑 파일 다운로드 실패");data=await raw.json();}mapping={};assetMapping={};buildingMetaMapping={};collectMappings(data);mappingReady=true;status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";await loadBuildingStaticData();accounts.forEach(a=>{a.upgrades.forEach(x=>x.name=getName(x.id));a.heroLevels.forEach(x=>x.name=getName(x.id));a.buildingItems.forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||mapping[String(x.id)]||"";x.staticType=meta.type||x.staticType||"";x.staticVillage=meta.village||x.staticVillage||"";});});render();if(document.getElementById("view-buildings").classList.contains("active"))renderBuildings(currentAccount());if(document.getElementById("view-heroes").classList.contains("active"))renderHeroes(currentAccount());}catch(e){status.textContent="⚠ 매핑 연결 실패: "+e.message;}
 }
 function getName(id){return mapping[String(id)]||"미등록 ID: "+id}
 function slug(name){return String(name).toLowerCase().replace(/[.?!]/g,"").replace(/[’]/g,"").replace(/\\q/g,"").replace(/\s+/g,"_").replace(/&/g,"and")}
@@ -253,36 +230,54 @@ function buildingAssetSlug(value){
  return aliases[key]||key;
 }
 function imageCandidates(item){
- const raw=String(item.assetName||item.englishName||"").trim();
- if(!raw||String(item.name||"").startsWith("미등록 ID"))return[];
- const level=Math.max(1,Number(item.level)||1),baseSlug=buildingAssetSlug(raw);
- const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
- const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x.replace(/^\/+/,"");if(!seen.has(url)){seen.add(url);p.push(url);}};
- names.forEach(name=>{
-  if(item.category==="buildings"||item.category==="buildings2"){
-   const village=item.category==="buildings"?"home-village":"builder-base";
-   add("buildings/"+village+"/"+name+"/level_"+level+".webp");
-   if(level!==1)add("buildings/"+village+"/"+name+"/level_1.webp");
-   add("buildings/"+village+"/"+name+"/icon.webp");
-  }else if(item.category==="traps"||item.category==="traps2"){
-   const village=item.category==="traps"?"home-village":"builder-base";
-   add("traps/"+village+"/"+name+"/level_"+level+".webp");
-   if(level!==1)add("traps/"+village+"/"+name+"/level_1.webp");
-   add("traps/"+village+"/"+name+"/icon.webp");
-  }else if(item.category==="heroes"||item.category==="heroes2"){
-   add("heroes/"+name+"/icon.webp");add("heroes/"+name+".webp");
-  }else if(item.category==="pets"){
-   add("pets/"+name+"/icon.webp");
-  }else if(item.category==="units"||item.category==="units2"||item.category==="siege_machines"){
-   add("troops/"+name+"/icon.webp");
-  }else if(item.category==="spells"){
-   add("spells/"+name+".webp");
-  }
- });
- return p;
+const mapped=assetMapping[String(item.id||"")]||buildingMetaMapping[String(item.id||"")]?.name||"";
+const raw=String(item.assetName||item.englishName||item.nameEn||mapped||item.name||"").trim();
+if(!raw||String(item.name||"").startsWith("미등록 ID"))return[];
+const level=Math.max(1,Number(item.level)||1);
+const baseSlug=buildingAssetSlug(raw);
+const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
+const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
+const category=String(item.category||"");
+const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
+names.forEach(name=>{
+if(category==="buildings"||category==="buildings2"){
+add("buildings/"+village+"/"+name+"/level_"+level+".webp");
+if(level!==1)add("buildings/"+village+"/"+name+"/level_1.webp");
+add("buildings/"+village+"/"+name+"/icon.webp");
+}else if(category==="traps"||category==="traps2"){
+add("traps/"+village+"/"+name+"/level_"+level+".webp");
+if(level!==1)add("traps/"+village+"/"+name+"/level_1.webp");
+add("traps/"+village+"/"+name+"/icon.webp");
+}else if(category==="units"||category==="units2"||category==="siege_machines"){
+add("troops/"+name+"/icon.webp");
+add("troops/"+name+".webp");
+}else if(category==="heroes"||category==="heroes2"){
+add("heroes/"+name+"/icon.webp");
+add("heroes/"+name+".webp");
+add("heroes/"+name+"/level_"+level+".webp");
+}else if(category==="spells"){
+add("spells/"+name+".webp");
+add("spells/"+name+"/icon.webp");
+}else if(category==="equipment"){
+add("equipment/"+name+".webp");
+add("equipment/"+name+"/icon.webp");
+add("hero-equipment/"+name+".webp");
+add("hero_equipment/"+name+"/icon.webp");
 }
-function getFallbackIcon(item){if(item.fallbackIcon)return item.fallbackIcon;const category=String(item.category||"");const name=String(item.name||"");if(category==="traps"||category==="traps2")return "💣";if(category==="buildings"||category==="buildings2")return "🏰";if(category==="heroes"||category==="heroes2"){if(/킹|king/i.test(name))return "👑";if(/퀸|queen/i.test(name))return "🏹";if(/워든|warden/i.test(name))return "🧙";if(/챔피언|champion/i.test(name))return "🛡️";if(/프린스|prince/i.test(name))return "🪽";return "👑";}if(category==="pets")return "🐾";if(category==="spells")return "✨";if(category==="siege_machines")return "⚙️";if(category==="units"||category==="units2")return "⚔️";if(category==="equipment")return "🗡️";return "⚔️";}
-function makeIcon(item){const box=document.createElement("div");box.className="iconbox";const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=getFallbackIcon(item);box.appendChild(fallback);const candidates=[...new Set([...(item.iconUrl?[item.iconUrl]:[]),...imageCandidates(item)].filter(Boolean))];if(!candidates.length)return box;const img=document.createElement("img");let index=0;img.alt=item.alt||item.name||"";img.loading="lazy";img.style.display="none";img.onload=()=>{img.style.display="block";fallback.style.display="none";};img.onerror=()=>{index++;if(index<candidates.length){img.src=candidates[index];}else{img.remove();fallback.style.display="flex";}};img.src=candidates[0];box.appendChild(img);return box;}
+});
+return p;
+}
+function makeIcon(item){
+const box=document.createElement("div");box.className="iconbox";
+const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=item.fallbackIcon||"⚔";
+const img=document.createElement("img");
+const direct=item.iconUrl||item.img||"";
+const candidates=[...(direct?[direct]:[]),...imageCandidates(item)];
+if(!candidates.length){box.appendChild(fallback);return box;}
+let index=0;img.alt=item.alt||item.name||"Clash of Clans";img.loading="lazy";img.decoding="async";
+img.onerror=()=>{index++;if(index<candidates.length)img.src=candidates[index];else{img.remove();fallback.style.display="block";}};
+fallback.style.display="none";img.src=candidates[0];box.append(img,fallback);return box;
+}
 function parseTimestamp(value){const n=Number(value);if(!Number.isFinite(n))throw new Error("timestamp 오류");return n<100000000000?n*1000:n}
 async function importClipboardJSON(){const status=document.getElementById("clipboardStatus"),area=document.getElementById("manualPasteArea"),input=document.getElementById("jsonInput");try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error("미지원");status.textContent="클립보드 접근 중...";const raw=(await navigator.clipboard.readText()).trim();if(!raw)throw new Error("클립보드가 비어 있습니다.");input.value=raw;area.classList.remove("hidden");status.textContent="JSON을 읽었습니다. 아래 버튼으로 추가하세요.";}catch(e){area.classList.remove("hidden");status.textContent="자동 읽기 실패. 입력창에 직접 붙여넣으세요.";input.focus();}}
 function extractEquipment(json){
@@ -378,7 +373,7 @@ function updateVillageTabLevels(a){[[document.getElementById("mainTab"),"🏰 �
 function renderHeroes(account){
  const list=document.getElementById("heroList"),count=document.getElementById("heroCount");if(!list||!count||!account)return;list.innerHTML="";document.getElementById("heroMainTab").classList.toggle("active",heroVillage==="main");document.getElementById("heroBuilderTab").classList.toggle("active",heroVillage==="builder");document.getElementById("heroVillageTitle").textContent=heroVillage==="main"?"🏰 본마을 영웅":"🔨 장인기지 영웅";
  const villageHeroes=(account.heroLevels||[]).filter(x=>x.village===heroVillage);count.textContent=villageHeroes.length+"명";if(!villageHeroes.length){list.innerHTML='<div class="hero-empty">등록된 영웅 레벨 정보가 없습니다.<br>JSON을 다시 가져와 주세요.</div>';return;}
- villageHeroes.forEach(hero=>{const card=document.createElement("div");card.className="hero-card";card.appendChild(makeIcon({name:hero.name,englishName:hero.assetName,assetName:hero.assetName,category:hero.category,level:hero.level,iconUrl:hero.iconUrl,fallbackIcon:(/킹|king/i.test(hero.name)?"👑":/퀸|queen/i.test(hero.name)?"🏹":/워든|warden/i.test(hero.name)?"🧙":/챔피언|champion/i.test(hero.name)?"🛡️":/프린스|prince/i.test(hero.name)?"🪽":"⚔️")}));const name=document.createElement("div");name.className="hero-card-name";name.textContent=hero.name;const level=document.createElement("div");level.className="hero-card-level";level.textContent="Lv. "+hero.level;const status=document.createElement("div");status.className="hero-card-category";const endTime=Number(hero.endTime)||0,legacyTimer=Number(hero.timer)||0,upgrading=endTime>0?endTime>Date.now():legacyTimer>0;if(upgrading){status.textContent="🔨 업글 중";status.style.color="#f0ad4e";}else{status.textContent="사용 가능";status.style.color="#6bcf8b";}const type=document.createElement("div");type.className="hero-card-category";type.textContent=hero.category==="heroes2"?"장인기지 영웅":"본마을 영웅";card.append(name,level,status,type);list.appendChild(card);});
+ villageHeroes.forEach(hero=>{const card=document.createElement("div");card.className="hero-card";card.appendChild(makeIcon({name:hero.name,category:hero.category,level:hero.level}));const name=document.createElement("div");name.className="hero-card-name";name.textContent=hero.name;const level=document.createElement("div");level.className="hero-card-level";level.textContent="Lv. "+hero.level;const status=document.createElement("div");status.className="hero-card-category";const endTime=Number(hero.endTime)||0,legacyTimer=Number(hero.timer)||0,upgrading=endTime>0?endTime>Date.now():legacyTimer>0;if(upgrading){status.textContent="🔨 업글 중";status.style.color="#f0ad4e";}else{status.textContent="사용 가능";status.style.color="#6bcf8b";}const type=document.createElement("div");type.className="hero-card-category";type.textContent=hero.category==="heroes2"?"장인기지 영웅":"본마을 영웅";card.append(name,level,status,type);list.appendChild(card);});
 }
 function renderEquipmentFilters(){
  const box=document.getElementById("equipmentHeroFilters");if(!box)return;box.innerHTML="";HERO_FILTERS.forEach(h=>{const b=document.createElement("button");b.type="button";b.textContent=(HERO_EMOJI[h.id]||"")+" "+h.label;b.classList.toggle("active",equipmentHeroFilter===h.id);b.addEventListener("click",()=>{equipmentHeroFilter=h.id;renderEquipment(currentAccount())});box.appendChild(b);});
@@ -399,7 +394,7 @@ function renderAllAccountSchedule(){
  const now=Date.now(),entries=[];accounts.forEach((a,i)=>(a.upgrades||[]).forEach(item=>{const end=Number(item.endTime);if(!Number.isFinite(end)||end<=now)return;entries.push({accountIndex:i,accountName:a.name||((i+1)+"번 계정"),item,end,village:item.village==="builder"?"장인기지":"본마을"});}));entries.sort((a,b)=>a.end-b.end);
  const todayEnd=new Date();todayEnd.setHours(23,59,59,999);document.getElementById("scheduleActive").textContent=entries.length;document.getElementById("scheduleToday").textContent=entries.filter(x=>x.end<=todayEnd.getTime()).length;document.getElementById("scheduleAccounts").textContent=new Set(entries.map(x=>x.accountIndex)).size;
  const next=document.getElementById("scheduleNext"),list=document.getElementById("scheduleList");next.innerHTML='<div class="schedule-next-label">⭐ 가장 먼저 완료되는 업그레이드</div>';list.innerHTML="";if(!entries.length){next.innerHTML+='<div class="schedule-empty">진행 중인 업그레이드가 없습니다.</div>';list.innerHTML='<div class="schedule-empty">업그레이드 데이터가 없습니다.</div>';return;}
- const first=entries[0],firstIcon=document.createElement("div");firstIcon.className="schedule-icon schedule-next-icon";firstIcon.appendChild(makeIcon(first.item));const firstName=document.createElement("div");firstName.className="schedule-row-name";firstName.textContent=first.item.name;const meta=document.createElement("div");meta.className="schedule-row-meta";meta.textContent=first.accountName+" · "+first.village;const time=document.createElement("div");time.className="schedule-row-time";time.textContent=formatTime(first.end-now);next.append(firstIcon,firstName,meta,time);
+ const first=entries[0],firstName=document.createElement("div");firstName.className="schedule-row-name";firstName.textContent=first.item.name;const meta=document.createElement("div");meta.className="schedule-row-meta";meta.textContent=first.accountName+" · "+first.village;const time=document.createElement("div");time.className="schedule-row-time";time.textContent=formatTime(first.end-now);next.append(firstName,meta,time);
  entries.slice(0,5).forEach((entry,i)=>{const row=document.createElement("div");row.className="schedule-row"+(i===0?" first":"");const rank=document.createElement("div");rank.className="schedule-rank";rank.textContent=i===0?"👑 1":i+1;const icon=document.createElement("div");icon.className="schedule-icon";icon.appendChild(makeIcon(entry.item));const main=document.createElement("div");main.className="schedule-row-main";const name=document.createElement("div");name.className="schedule-row-name";name.textContent=entry.item.name;const detail=document.createElement("div");detail.className="schedule-row-meta";detail.textContent=entry.accountName+" · "+entry.village;const progress=document.createElement("div");progress.className="schedule-progress";const fill=document.createElement("span");const total=Math.max(1,Number(entry.item.seconds||0)*1000);fill.style.width=Math.max(0,Math.min(100,(1-(entry.end-now)/total)*100))+"%";progress.appendChild(fill);main.append(name,detail,progress);const remain=document.createElement("div");remain.className="schedule-row-time";remain.textContent=formatTime(entry.end-now);row.append(rank,icon,main,remain);list.appendChild(row);});
 }
 function render(){
@@ -416,12 +411,10 @@ function render(){
 const CCT_PRIORITY_DB_KEY="cctimer_upgrade_cost_dataset_v1";
 let cctPriorityCosts=[];
 let cctPriorityActiveState="";
-const CCT_GOLD_PASS_KEY="cctimer_gold_pass_discount_v1";
-let cctGoldPassDiscount=0;
-function cctDiscounted(value){return Math.floor((Number(value)||0)*(1-cctGoldPassDiscount/100));}
 const cctPriorityExample={schemaVersion:1,records:[
- {id:"1000000",village:"main",level:2,resource:"elixir",cost:2000,timeSeconds:300,name:"Army Camp"},
- {id:"12000000",village:"main",level:2,resource:"gold",cost:1000,timeSeconds:60,name:"Bomb"}
+ {id:"실제ID로교체",village:"main",level:11,resource:"gold",cost:0,timeSeconds:0},
+ {id:"실제ID로교체",village:"main",level:12,resource:"elixir",cost:0,timeSeconds:0},
+ {id:"장인기지실제ID로교체",village:"builder",level:5,resource:"gold",cost:0,timeSeconds:0}
 ]};
 function cctPriorityFormat(n){return Number(n||0).toLocaleString("ko-KR");}
 function cctPriorityTime(seconds){let s=Math.max(0,Number(seconds)||0);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+"일 ":"")+(h?h+"시간 ":"")+(m?m+"분":"")||"1분 미만";}
@@ -429,13 +422,10 @@ function cctNormalizeCosts(raw){const records=Array.isArray(raw)?raw:(raw&& (raw
 function cctGetPriorityTargets(){const a=currentAccount();if(!a||!Array.isArray(a.buildingItems))return[];const active=new Map();(a.upgrades||[]).forEach(u=>{if(!["buildings","traps","buildings2","traps2"].includes(u.category)||Number(u.endTime)<=Date.now())return;const key=[u.category,String(u.id),String(u.level)].join("|");active.set(key,(active.get(key)||0)+1);});const out=[];a.buildingItems.forEach(item=>{const category=String(item.category||"");if(!["buildings","traps","buildings2","traps2"].includes(category))return;const village=(category==="buildings2"||category==="traps2")?"builder":"main";const trap=category==="traps"||category==="traps2";const id=String(item.id??"");const levels=item.levels&&typeof item.levels==="object"?item.levels:{[String(item.level||0)]:Number(item.count)||1};Object.entries(levels).forEach(([lvRaw,countRaw])=>{const level=Number(lvRaw),count=Math.max(0,Number(countRaw)||0);if(!id||!Number.isInteger(level)||level<1||count<1)return;const key=[category,id,String(level)].join("|");const inProgress=active.get(key)||0;const remaining=Math.max(0,count-inProgress);if(remaining)out.push({id,village,category,level,count:remaining,trap,name:item.name||("건물 ID "+id),assetName:item.assetName||""});});});return out;}
 function cctFindCost(item){return cctPriorityCosts.find(r=>r.id===item.id&&r.village===item.village&&r.level===item.level+1)||null;}
 function cctGetActiveSignature(){const a=currentAccount();const now=Date.now();return (a?.upgrades||[]).filter(u=>["buildings","traps","buildings2","traps2"].includes(u.category)&&Number(u.endTime)>now).map(u=>[u.category,u.id,u.level,u.endTime].join(":" )).sort().join("|");}
-function renderUpgradePriority(){const root=document.getElementById("cctPriorityResults");if(!root)return;cctPriorityActiveState=cctGetActiveSignature();const a=currentAccount();const targets=cctGetPriorityTargets();const village=currentVillage==="builder"?"builder":"main";const sort=document.getElementById("cctSort")?.value||"gold";const type=document.getElementById("cctType")?.value||"all";const filtered=targets.filter(x=>x.village===village&&(type==="all"||(type==="trap")===x.trap));const rows=filtered.map(x=>({...x,record:cctFindCost(x)}));const visible=rows;visible.sort((a,b)=>{if(!a.record&&!b.record)return a.id.localeCompare(b.id);if(!a.record)return 1;if(!b.record)return -1;const aMatch=sort==="time"||a.record.resource===sort,bMatch=sort==="time"||b.record.resource===sort;if(aMatch!==bMatch)return aMatch?-1:1;const av=sort==="time"?cctDiscounted(a.record.timeSeconds):cctDiscounted(a.record.cost)*a.count;const bv=sort==="time"?cctDiscounted(b.record.timeSeconds):cctDiscounted(b.record.cost)*b.count;return av-bv||a.id.localeCompare(b.id);});const matched=visible.filter(x=>x.record);document.getElementById("cctKinds").textContent=visible.length;document.getElementById("cctCount").textContent=cctPriorityFormat(visible.reduce((n,x)=>n+x.count,0));document.getElementById("cctMatched").textContent=matched.length;document.getElementById("cctMissing").textContent=visible.length-matched.length;document.getElementById("cctPriorityState").textContent=a.name+" · "+(village==="main"?"본마을":"장인기지")+" · 건물 데이터 "+targets.filter(x=>x.village===village).length+"종";if(!a.buildingItems?.length){root.innerHTML='<div class="cct-priority-empty">이 계정에 건물 정보가 없습니다.<br>계정 선택 탭에서 게임 JSON을 먼저 가져와 주세요.</div>';return;}if(!visible.length){root.innerHTML='<div class="cct-priority-empty">선택한 조건에 해당하는 건물·함정이 없습니다.</div>';return;}root.innerHTML="";visible.forEach((x,i)=>{const row=document.createElement("div");row.className="cct-priority-row";const rank=document.createElement("div");rank.className="cct-priority-rank";rank.textContent=x.record?String(i+1):"–";const icon=document.createElement("div");icon.className="cct-priority-icon";icon.appendChild(makeIcon({name:x.name,englishName:x.assetName,assetName:x.assetName,category:x.category,level:x.level,fallbackIcon:x.trap?"💣":"🏰",alt:x.name}));const main=document.createElement("div");const name=document.createElement("div");name.className="cct-priority-name";name.textContent=(x.record?.name||x.name||x.assetName||("건물 ID "+x.id));const meta=document.createElement("div");meta.className="cct-priority-meta";meta.textContent=(x.trap?"함정":"건물")+" · Lv."+x.level+" → "+(x.level+1)+" · "+x.count+"개 · ID "+x.id;main.append(name,meta);const numbers=document.createElement("div");numbers.className="cct-priority-numbers";if(x.record){const cost=document.createElement("div");cost.className="cct-priority-cost";const currency=x.record.resource==="gold"?(village==="builder"?"장인 골드":"골드"):x.record.resource==="elixir"?(village==="builder"?"장인 엘릭서":"엘릭서"):"다크 엘릭서";const discountedCost=cctDiscounted(x.record.cost)*x.count;const originalCost=x.record.cost*x.count;cost.textContent=cctPriorityFormat(discountedCost)+" "+currency+(cctGoldPassDiscount?" (기본 "+cctPriorityFormat(originalCost)+")":"");const time=document.createElement("div");time.className="cct-priority-time";const discountedTime=cctDiscounted(x.record.timeSeconds);time.textContent="⏱ "+cctPriorityTime(discountedTime)+(cctGoldPassDiscount?" (기본 "+cctPriorityTime(x.record.timeSeconds)+")":"");numbers.append(cost,time);const match=document.createElement("div");match.className="cct-priority-match";match.textContent=(sort!=="time"&&x.record.resource!==sort)?("비용 매칭 · "+({gold:"골드",elixir:"엘릭서",darkElixir:"다크 엘릭서"}[x.record.resource]||x.record.resource)+" (현재 정렬과 다른 자원)"):"✓ 비용 매칭 완료";numbers.appendChild(match);}else{const missing=document.createElement("div");missing.className="cct-priority-cost cct-priority-missing";missing.textContent="자료 없음";const note=document.createElement("div");note.className="cct-priority-time";note.textContent="ID / 레벨 확인 필요";const match=document.createElement("div");match.className="cct-priority-match miss";match.textContent="비용표 미매칭";numbers.append(missing,note,match);}row.append(rank,icon,main,numbers);root.appendChild(row);});}
+function renderUpgradePriority(){const root=document.getElementById("cctPriorityResults");if(!root)return;cctPriorityActiveState=cctGetActiveSignature();const a=currentAccount();const targets=cctGetPriorityTargets();const village=currentVillage==="builder"?"builder":"main";const sort=document.getElementById("cctSort")?.value||"gold";const type=document.getElementById("cctType")?.value||"all";const filtered=targets.filter(x=>x.village===village&&(type==="all"||(type==="trap")===x.trap));const rows=filtered.map(x=>({...x,record:cctFindCost(x)}));const visible=sort==="time"?rows:rows.filter(x=>!x.record||x.record.resource===sort);visible.sort((a,b)=>{if(!a.record&&!b.record)return a.id.localeCompare(b.id);if(!a.record)return 1;if(!b.record)return -1;const av=sort==="time"?a.record.timeSeconds:a.record.cost*a.count;const bv=sort==="time"?b.record.timeSeconds:b.record.cost*b.count;return av-bv||a.id.localeCompare(b.id);});const matched=visible.filter(x=>x.record);document.getElementById("cctKinds").textContent=visible.length;document.getElementById("cctCount").textContent=cctPriorityFormat(visible.reduce((n,x)=>n+x.count,0));document.getElementById("cctMatched").textContent=matched.length;document.getElementById("cctMissing").textContent=visible.length-matched.length;document.getElementById("cctPriorityState").textContent=a.name+" · "+(village==="main"?"본마을":"장인기지")+" · 건물 데이터 "+targets.filter(x=>x.village===village).length+"종";if(!a.buildingItems?.length){root.innerHTML='<div class="cct-priority-empty">이 계정에 건물 정보가 없습니다.<br>계정 선택 탭에서 게임 JSON을 먼저 가져와 주세요.</div>';return;}if(!visible.length){root.innerHTML='<div class="cct-priority-empty">선택한 조건에 해당하는 건물·함정이 없습니다.</div>';return;}root.innerHTML="";visible.forEach((x,i)=>{const row=document.createElement("div");row.className="cct-priority-row";const rank=document.createElement("div");rank.className="cct-priority-rank";rank.textContent=x.record?String(i+1):"–";const main=document.createElement("div");const name=document.createElement("div");name.className="cct-priority-name";name.textContent=(x.trap?"💣 ":"🏰 ")+(x.record?.name||x.name||x.assetName||("건물 ID "+x.id));const meta=document.createElement("div");meta.className="cct-priority-meta";meta.textContent=(x.trap?"함정":"건물")+" · Lv."+x.level+" → "+(x.level+1)+" · "+x.count+"개 · ID "+x.id;main.append(name,meta);const numbers=document.createElement("div");numbers.className="cct-priority-numbers";if(x.record){const cost=document.createElement("div");cost.className="cct-priority-cost";const currency=x.record.resource==="gold"?(village==="builder"?"장인 골드":"골드"):x.record.resource==="elixir"?(village==="builder"?"장인 엘릭서":"엘릭서"):"다크 엘릭서";cost.textContent=cctPriorityFormat(x.record.cost*x.count)+" "+currency;const time=document.createElement("div");time.className="cct-priority-time";time.textContent="⏱ "+cctPriorityTime(x.record.timeSeconds);numbers.append(cost,time);}else{const missing=document.createElement("div");missing.className="cct-priority-cost cct-priority-missing";missing.textContent="자료 없음";const note=document.createElement("div");note.className="cct-priority-time";note.textContent="ID / 레벨 확인 필요";numbers.append(missing,note);}row.append(rank,main,numbers);root.appendChild(row);});}
 function cctSetCostStatus(message){const el=document.getElementById("cctCostState");if(el)el.textContent=message;}
 function cctApplyCostJson(){try{const raw=document.getElementById("cctCostJson").value.trim();if(!raw)throw new Error("비용표 JSON을 붙여넣으세요.");const parsed=JSON.parse(raw.replace(/^\uFEFF/,""));const normalized=cctNormalizeCosts(parsed);localStorage.setItem(CCT_PRIORITY_DB_KEY,JSON.stringify(parsed));cctPriorityCosts=normalized;cctSetCostStatus("저장 완료 · "+normalized.length.toLocaleString("ko-KR")+"개 레코드");renderUpgradePriority();}catch(e){cctSetCostStatus("적용 실패 · "+e.message);}}
-function cctLoadCosts(){try{const raw=localStorage.getItem(CCT_PRIORITY_DB_KEY);if(!raw){cctSetCostStatus("ClashKing 비용표 자동 연결 대기 · 비용표 JSON을 등록해 주세요.");return;}const parsed=JSON.parse(raw);cctPriorityCosts=cctNormalizeCosts(parsed);cctSetCostStatus("저장된 비용표 · "+cctPriorityCosts.length.toLocaleString("ko-KR")+"개 레코드");}catch(e){cctPriorityCosts=[];cctSetCostStatus("저장된 비용표를 읽지 못했습니다 · 다시 등록해 주세요.");}}
-const cctGoldPassSelect=document.getElementById("cctGoldPass");
-try{cctGoldPassDiscount=Number(localStorage.getItem(CCT_GOLD_PASS_KEY)||0);if(![0,10,15,20].includes(cctGoldPassDiscount))cctGoldPassDiscount=0;}catch(e){cctGoldPassDiscount=0;}
-if(cctGoldPassSelect){cctGoldPassSelect.value=String(cctGoldPassDiscount);cctGoldPassSelect.addEventListener("change",()=>{cctGoldPassDiscount=Number(cctGoldPassSelect.value)||0;try{localStorage.setItem(CCT_GOLD_PASS_KEY,String(cctGoldPassDiscount));}catch(e){}renderUpgradePriority();});}
+function cctLoadCosts(){try{const raw=localStorage.getItem(CCT_PRIORITY_DB_KEY);if(!raw){cctSetCostStatus("비용표 미등록 · 비용표 JSON을 등록해 주세요.");return;}const parsed=JSON.parse(raw);cctPriorityCosts=cctNormalizeCosts(parsed);cctSetCostStatus("저장된 비용표 · "+cctPriorityCosts.length.toLocaleString("ko-KR")+"개 레코드");}catch(e){cctPriorityCosts=[];cctSetCostStatus("저장된 비용표를 읽지 못했습니다 · 다시 등록해 주세요.");}}
 document.getElementById("cctApplyCosts").addEventListener("click",cctApplyCostJson);
 document.getElementById("cctCostExample").addEventListener("click",()=>{const text=JSON.stringify(cctPriorityExample,null,2);document.getElementById("cctCostJson").value=text;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>cctSetCostStatus("예시 JSON을 입력창에 넣고 클립보드에도 복사했습니다.")).catch(()=>cctSetCostStatus("예시 JSON을 입력창에 넣었습니다."));else cctSetCostStatus("예시 JSON을 입력창에 넣었습니다.");});
 document.getElementById("cctClearCosts").addEventListener("click",()=>{localStorage.removeItem(CCT_PRIORITY_DB_KEY);cctPriorityCosts=[];cctSetCostStatus("저장된 비용표를 삭제했습니다.");renderUpgradePriority();});
