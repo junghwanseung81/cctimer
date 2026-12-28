@@ -160,6 +160,22 @@ function switchMainView(view){
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  
+ if(view==="home"){
+  const photo=document.querySelector(".home-stage-photo");
+  if(photo){
+   photo.loading="eager";
+   photo.style.display="block";
+   photo.style.visibility="visible";
+   const showPhoto=()=>{photo.style.opacity="1";};
+   if(photo.complete&&photo.naturalWidth>0){showPhoto();}
+   else{
+    photo.addEventListener("load",showPhoto,{once:true});
+    photo.addEventListener("error",()=>{if(!photo.dataset.fallbackTried){photo.dataset.fallbackTried="1";photo.src="https://img.youtube.com/vi/0qGNqMTzayc/hqdefault.jpg";}},{once:true});
+    if(!photo.getAttribute("src"))photo.src="https://img.youtube.com/vi/0qGNqMTzayc/maxresdefault.jpg";
+   }
+   requestAnimationFrame(()=>{if(photo.complete&&photo.naturalWidth>0)showPhoto();});
+  }
+ }
  if(view==="settings"){renderAccounts();}
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
