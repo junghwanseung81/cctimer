@@ -12,7 +12,7 @@
 <div class="container">
 <h2>⚔ COC 다계정 업그레이드 타이머</h2>
 
-<section id="view-accounts" class="main-view active">
+<section id="view-settings" class="main-view">
 <div class="panel">
  <div class="top"><b>📁 계정 선택</b><button class="primary" onclick="addAccount()">＋ 계정 추가</button></div>
  <div id="accountTabs" class="account-tabs"></div>
@@ -47,6 +47,8 @@
  <div id="mappingStatus" class="status">매핑 연결 중...</div><div id="saveStatus" class="status"></div>
 </div>
 </section>
+
+<section id="view-home" class="main-view active"></section>
 
 <section id="view-completed" class="main-view">
 <div class="panel schedule-panel">
@@ -128,10 +130,11 @@
 </div>
 
 <nav class="bottom-nav">
- <button class="active" data-view="accounts" onclick="switchMainView('accounts')"><span>📁</span>계정 선택</button>
+ <button class="active" data-view="home" onclick="switchMainView('home')"><span>🏠</span>홈</button>
  <button data-view="completed" onclick="switchMainView('completed')"><span>🏆</span>전체 완료</button>
  <button data-view="upgrades" onclick="switchMainView('upgrades')"><span>⚒️</span>업글 현황</button>
  <button data-view="heroes" onclick="switchMainView('heroes')"><span>🦸</span>영웅 현황</button>
+ <button data-view="settings" onclick="switchMainView('settings')"><span>⚙️</span>설정</button>
 </nav>
 
 
