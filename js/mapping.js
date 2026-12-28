@@ -1,3 +1,17 @@
+/*
+ * mapping.js — ID 매핑 및 이미지 연결
+ *
+ * 주요 역할
+ * 1. 외부 JSON의 숫자 ID를 한국어 이름·영문 에셋 이름으로 변환
+ * 2. ClashKing 정적 데이터에서 건물/함정 분류와 업그레이드 비용 수집
+ * 3. 계정에 저장된 항목의 이름·분류 정보를 최신 매핑으로 갱신
+ * 4. 건물·유닛·영웅·장비 이미지 후보 주소를 만들고 대체 이미지 처리
+ *
+ * 참고: 이 파일은 data.js의 매핑 변수와 다른 화면 렌더링 함수들을 사용합니다.
+ * 기능 동작은 변경하지 않고 설명 주석만 추가합니다.
+ */
+
+// 재귀적으로 매핑 원본을 순회해 ID별 표시 이름, 영문 이름, 건물 메타정보를 구성합니다.
 function collectMappings(obj){
  if(!obj||typeof obj!=="object")return;
  if(Array.isArray(obj)){obj.forEach(collectMappings);return;}
@@ -23,6 +37,7 @@ function collectMappings(obj){
   if(value&&typeof value==="object")collectMappings(value);
  });
 }
+// ClashKing 정적 데이터를 불러와 건물/함정 정보와 레벨별 업그레이드 비용을 저장합니다.
 async function loadBuildingStaticData(){
  try{
   const r=await fetch(STATIC_DATA_URL,{cache:"no-store"});
@@ -59,6 +74,7 @@ async function loadBuildingStaticData(){
   accounts.forEach(a=>(a.buildingItems||[]).forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||"";x.staticType=meta.type||"";x.staticVillage=meta.village||"";}));
  }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";}
 }
+// 외부 매핑 JSON을 불러오고 계정 데이터의 이름을 갱신한 뒤 화면을 다시 그립니다.
 async function loadMapping(){
  const status=document.getElementById("mappingStatus");
  try{
@@ -87,10 +103,15 @@ async function loadMapping(){
   status.textContent="⚠ 매핑 연결 실패: "+e.message;
  }
 }
+// 숫자 ID에 해당하는 표시 이름을 반환하며, 없으면 미등록 ID 문구를 반환합니다.
 function getName(id){return mapping[String(id)]||"미등록 ID: "+id}
+// 영문 이름을 이미지 파일 경로에 사용할 수 있는 소문자 슬러그로 정규화합니다.
 function slug(name){return String(name).toLowerCase().replace(/[.?!]/g,"").replace(/[’]/g,"").replace(/\\q/g,"").replace(/\s+/g,"_").replace(/&/g,"and")}
+// 장비 ID에 연결된 영문명·한글명·사용 영웅 정보를 반환합니다.
 function equipmentInfo(id){return EQUIPMENT_INFO[String(id)]||{en:"Unknown Equipment",ko:"미확인 장비",hero:"unknown",heroName:"미확인"}}
+// 장비 ID를 화면에 표시할 번호로 변환하고 예외 번호를 보정합니다.
 function equipmentNumber(id){let n=Number(String(id).replace("900000",""));if(!Number.isFinite(n))return"-";if(n===4)n=52;else if(n===52)n=4;return n+1}
+// 건물 이름을 에셋 폴더명으로 바꾸고 ClashKing 폴더명 별칭을 적용합니다.
 function buildingAssetSlug(value){
  const key=String(value||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
  // ClashKing의 실제 폴더명은 표시 이름과 다를 수 있어 별칭만 정규화한다.
@@ -105,6 +126,7 @@ function buildingAssetSlug(value){
  };
  return aliases[key]||key;
 }
+// 항목 종류와 레벨에 맞는 이미지 경로 후보를 우선순위대로 생성합니다.
 function imageCandidates(item){
 const mapped=assetMapping[String(item.id||"")]||buildingMetaMapping[String(item.id||"")]?.name||"";
 const raw=String(item.assetName||item.englishName||item.nameEn||mapped||item.name||"").trim();
@@ -143,6 +165,7 @@ add("hero_equipment/"+name+"/icon.webp");
 });
 return p;
 }
+// 이미지 요소를 만들고 후보 이미지를 순서대로 시도하며 실패 시 대체 아이콘을 표시합니다.
 function makeIcon(item){
 const box=document.createElement("div");box.className="iconbox";
 const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=item.fallbackIcon||"⚔";
