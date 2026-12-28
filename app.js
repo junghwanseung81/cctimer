@@ -129,6 +129,16 @@ const HERO_FILTERS=[
 const HERO_ORDER=["barbarian_king","archer_queen","minion_prince","grand_warden","royal_champion","dragon_duke","unknown"];
 const HERO_EMOJI={barbarian_king:"👑",archer_queen:"🏹",minion_prince:"🪽",grand_warden:"🧙",royal_champion:"🛡️",dragon_duke:"🐉",unknown:"❔"};
 
+
+let currentInfoTab="heroes";
+function selectInfoTab(tab){
+ if(!["heroes","equipment","pets","buildings"].includes(tab))return;
+ currentInfoTab=tab;
+ const ids={heroes:"info-heroes",equipment:"info-equipment",pets:"info-pets",buildings:"info-buildings"};
+ Object.entries(ids).forEach(([key,id])=>document.getElementById(id)?.classList.toggle("active",key===tab));
+ document.querySelectorAll(".info-tabs [data-info-tab]").forEach(b=>b.classList.toggle("active",b.dataset.infoTab===tab));
+}
+
 function switchMainView(view){
  if(!["home","completed","upgrades","heroes","settings"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
@@ -137,7 +147,7 @@ function switchMainView(view){
  if(view==="settings"){renderAccounts();}
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
- if(view==="heroes"){renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());}
+ if(view==="heroes"){selectInfoTab(currentInfoTab);renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());}
 }
 function newAccount(number){return {id:"account_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:number+"번 계정",tag:"",mainHallLevel:null,builderHallLevel:null,builderCount:null,mainBuilderCount:null,builderBaseBuilderCount:null,upgrades:[],heroLevels:[],equipmentLevels:[],petLevels:[],buildingItems:[],timestamp:null,updatedAt:null};}
 function initialize(){
