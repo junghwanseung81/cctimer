@@ -91,13 +91,21 @@
 </section>
 
 <section id="view-heroes" class="main-view">
-<div class="panel">
+
+<div class="tabs info-tabs" role="tablist">
+ <button type="button" class="tab active" data-info-tab="heroes" onclick="selectInfoTab('heroes')">🦸 영웅 정보</button>
+ <button type="button" class="tab" data-info-tab="equipment" onclick="selectInfoTab('equipment')">🛡 장비 정보</button>
+ <button type="button" class="tab" data-info-tab="pets" onclick="selectInfoTab('pets')">🐾 펫 정보</button>
+ <button type="button" class="tab" data-info-tab="buildings" onclick="selectInfoTab('buildings')">🏰 건물 정보</button>
+</div>
+
+<div class="panel info-panel active" id="info-heroes">
  <div class="top"><b>🦸 영웅 정보</b><button class="secondary" onclick="renderHeroes(currentAccount())">새로고침</button></div>
  <div class="tabs"><button id="heroMainTab" class="tab active" onclick="selectHeroVillage('main')">🏰 본마을</button><button id="heroBuilderTab" class="tab" onclick="selectHeroVillage('builder')">🔨 장인기지</button></div>
  <div class="hero-panel"><div class="hero-heading"><b id="heroVillageTitle">🏰 본마을 영웅</b><span id="heroCount" class="hero-count">0명</span></div><div id="heroList" class="hero-grid"><div class="hero-empty">영웅 정보가 없습니다.</div></div><div class="status">※ 가져온 JSON의 heroes / heroes2 데이터에 레벨 정보가 있을 때 표시됩니다.</div></div>
 </div>
 
-<div class="panel">
+<div class="panel info-panel" id="info-equipment">
  <div class="top"><b>🛡 영웅 장비 현황</b><button class="secondary" onclick="renderEquipment(currentAccount())">새로고침</button></div>
  <div class="status" id="equipmentAccountLabel">현재 계정 장비 목록</div>
  <div class="equipment-summary">
@@ -112,7 +120,7 @@
 </div>
 
 
- <div class="panel">
+ <div class="panel info-panel" id="info-pets">
   <div class="top"><b>🐾 펫 도감</b><button class="secondary" onclick="renderPets(currentAccount())">새로고침</button></div>
   <div class="status" id="petAccountLabel">현재 계정 펫 정보</div>
   <div class="pet-summary"><div class="pet-stat"><strong id="petTotal">12</strong><span>전체 펫</span></div><div class="pet-stat"><strong id="petOwned">0</strong><span>보유 펫</span></div><div class="pet-stat"><strong id="petMissing">12</strong><span>미보유 펫</span></div><div class="pet-stat"><strong id="petLevelSum">0</strong><span>레벨 합계</span></div></div>
@@ -122,7 +130,7 @@
  </div>
 
 
- <div class="panel">
+ <div class="panel info-panel" id="info-buildings">
   <div class="top"><b>🏰 건물 정보 현황</b><button class="secondary" onclick="renderBuildings(currentAccount())">새로고침</button></div>
   <div id="buildingAccountLabel" class="status">현재 계정 건물 목록</div>
   <div class="tabs"><button id="buildingMainTab" class="tab active" onclick="selectBuildingVillage('main')">🏰 본마을</button><button id="buildingBuilderTab" class="tab" onclick="selectBuildingVillage('builder')">🔨 장인기지</button></div>
