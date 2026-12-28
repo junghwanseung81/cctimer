@@ -25,7 +25,7 @@ textarea{width:100%;height:190px;background:#111827;color:white;border:1px solid
 .group-sub{font-size:11px;color:#aebbd0;font-weight:normal;margin-left:6px}
 .iconbox{width:58px;height:58px;flex-shrink:0;background:#202a3b;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .iconbox img{width:100%;height:100%;object-fit:contain;padding:3px}
-.icon-fallback{font-size:30px;display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#ffd36a}.iconbox img{position:relative;z-index:1}
+.icon-fallback{font-size:30px}
 .item-content{flex:1;min-width:0}
 .name{font-size:16px;font-weight:bold;overflow-wrap:anywhere}
 .timer{font-size:18px;color:#ffd36a;margin-top:7px}
@@ -65,7 +65,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .schedule-row{display:grid;grid-template-columns:38px 42px minmax(0,1fr) 84px;gap:8px;align-items:center;background:#34435b;border:1px solid #52617a;border-radius:9px;padding:8px}
 .schedule-row.first{background:#73551b;border:2px solid #ffd34e}
 .schedule-rank{font-size:19px;font-weight:900;text-align:center}
-.schedule-icon .iconbox{width:42px;height:42px}.schedule-next-icon .iconbox{width:48px;height:48px}
+.schedule-icon .iconbox{width:42px;height:42px}
 .schedule-row-main{min-width:0}
 .schedule-row-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
 .schedule-row-meta{font-size:10px;color:#bdc9da;margin-top:4px}
@@ -160,7 +160,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
  .schedule-stat{padding:8px 3px}
  .schedule-stat strong{font-size:19px}
  .schedule-row{grid-template-columns:26px 36px minmax(0,1fr) 76px;gap:6px;padding:7px}
- .schedule-icon .iconbox{width:36px;height:36px}.schedule-next-icon .iconbox{width:40px;height:40px}
+ .schedule-icon .iconbox{width:36px;height:36px}
  .hero-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .hero-card{padding:10px 3px}
  .hero-card .iconbox{width:48px;height:48px}
@@ -186,8 +186,8 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .cct-priority-stat strong{display:block;color:#ffd36a;font-size:18px}
 .cct-priority-stat span{display:block;color:#bdc9d9;font-size:10px;margin-top:3px}
 .cct-priority-list{display:flex;flex-direction:column;gap:7px}
-.cct-priority-row{display:grid;grid-template-columns:27px 42px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2c394d;border:1px solid #4b5b72;border-left:3px solid #dca83e;border-radius:9px;padding:9px}
-.cct-priority-rank{font-weight:900;color:#ffd36a;text-align:center}.cct-priority-icon .iconbox{width:40px;height:40px;border-radius:8px}.cct-priority-match{font-size:10px;font-weight:800;margin-top:4px;color:#83e2a5}.cct-priority-match.miss{color:#ffb2a5}
+.cct-priority-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2c394d;border:1px solid #4b5b72;border-left:3px solid #dca83e;border-radius:9px;padding:9px}
+.cct-priority-rank{font-weight:900;color:#ffd36a;text-align:center}
 .cct-priority-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
 .cct-priority-meta{font-size:10px;line-height:1.5;color:#b9c7d9;margin-top:4px}
 .cct-priority-numbers{text-align:right;min-width:105px}
@@ -195,4 +195,4 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .cct-priority-time{font-size:10px;color:#a5e0bf;margin-top:4px}
 .cct-priority-missing{color:#ffb2a5}
 .cct-priority-empty{padding:18px 10px;text-align:center;color:#aebbd0;background:#1c2737;border-radius:9px;font-size:12px;line-height:1.6}
-@media(max-width:520px){.cct-priority-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cct-priority-row{grid-template-columns:22px 36px minmax(0,1fr) auto;gap:5px;padding:8px}.cct-priority-numbers{min-width:88px}.cct-priority-name{font-size:12px}.cct-priority-cost{font-size:11px}}
+@media(max-width:520px){.cct-priority-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cct-priority-row{grid-template-columns:22px minmax(0,1fr) auto;gap:5px;padding:8px}.cct-priority-numbers{min-width:88px}.cct-priority-name{font-size:12px}.cct-priority-cost{font-size:11px}}
