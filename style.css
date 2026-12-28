@@ -238,3 +238,13 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .upgrade-subtab.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);border-color:#fff0bd;color:#352306}
 .upgrade-subpanel{display:none}
 .upgrade-subpanel.active{display:block}
+
+
+/* 업글 현황: 본마을 / 장인기지 선택 카드 */
+#upgradeStatusPanel .village-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+#upgradeStatusPanel .village-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:112px;margin:0;padding:13px 8px;background:linear-gradient(145deg,#303c50,#202b3d);border:1px solid #53647d;border-radius:13px;color:#dce5f2;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#upgradeStatusPanel .village-choice.active{background:linear-gradient(145deg,#ffe6a0,#c58b22);border:2px solid #fff0bd;color:#352306;box-shadow:0 5px 14px rgba(197,139,34,.2)}
+#upgradeStatusPanel .village-choice-icon{font-size:29px;line-height:1.2}
+#upgradeStatusPanel .village-choice-title{font-size:15px;font-weight:900}
+#upgradeStatusPanel .village-choice-desc{font-size:10px;font-weight:600;opacity:.78}
+@media(max-width:520px){#upgradeStatusPanel .village-choice{min-height:100px;padding:10px 5px}#upgradeStatusPanel .village-choice-icon{font-size:26px}}
