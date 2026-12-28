@@ -209,3 +209,9 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .home-stage-link{display:block;width:min(92vw,720px);max-height:62vh;border:2px solid #9c742d;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.48)}
 .home-stage-photo{display:block;width:100%;height:min(62vh,520px);object-fit:cover;object-position:center 28%}
 @media(max-width:520px){.home-stage-link{width:100%;max-height:58vh}.home-stage-photo{height:58vh;object-fit:cover}}
+
+/* 정보 화면의 4개 하위 탭 */
+.info-panel{display:none}
+.info-panel.active{display:block}
+.info-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.info-tabs .tab{min-width:0;padding:11px 3px;font-size:12px;white-space:nowrap}
