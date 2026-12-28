@@ -133,6 +133,8 @@ function switchMainView(view){
  if(!["home","completed","upgrades","heroes","settings"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="home"){document.getElementById("view-home").replaceChildren();}
+ if(view==="settings"){renderAccounts();}
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
  if(view==="heroes"){renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());}
