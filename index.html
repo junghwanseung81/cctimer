@@ -75,7 +75,7 @@
   <button type="button" id="upgradeCostTab" class="upgrade-subtab" onclick="selectUpgradeSubtab('cost')">💰 비용표</button>
  </div>
  <div id="upgradeStatusPanel" class="upgrade-subpanel active">
-  <div class="tabs"><button id="mainTab" class="tab active" onclick="selectVillage('main')">🏰 본마을</button><button id="builderTab" class="tab" onclick="selectVillage('builder')">🔨 장인기지</button></div>
+  <div class="village-picker" role="group" aria-label="마을 선택"><button type="button" id="mainTab" class="village-choice active" onclick="selectVillage('main')"><span class="village-choice-icon">🏰</span><span class="village-choice-title">본마을</span><span class="village-choice-desc">마을 업그레이드</span></button><button type="button" id="builderTab" class="village-choice" onclick="selectVillage('builder')"><span class="village-choice-icon">🔨</span><span class="village-choice-title">장인기지</span><span class="village-choice-desc">장인기지 업그레이드</span></button></div>
   <div id="summary" class="status"></div><div id="upgradeList"></div>
  </div>
  <div id="upgradeCostPanel" class="upgrade-subpanel">
