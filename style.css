@@ -76,6 +76,13 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .main-view{display:none}
 .main-view.active{display:block}
 #view-home{min-height:calc(100vh - 150px)}
+.home-hero{min-height:calc(100vh - 180px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px 50px}
+.home-townhall{display:block;width:min(72vw,360px);max-height:48vh;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.38))}
+.home-townhall-title{margin-top:18px;color:#ffd36a;font-size:24px;font-weight:900;letter-spacing:.4px;text-shadow:0 2px 5px #000}
+.home-townhall-subtitle{margin-top:7px;color:#aebbd0;font-size:12px;font-weight:800;letter-spacing:3px}
+.home-townhall-credit{margin-top:22px;color:#7f8da3;font-size:10px}
+
+#view-home{min-height:calc(100vh - 150px)}
 .bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:9px max(14px,calc((100vw - 950px)/2)) calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#202838,#111722);border-top:1px solid #8b6825;box-sizing:border-box}
 .bottom-nav button{flex:1 1 0;min-width:0;width:0;margin:0;min-height:54px;border:1px solid #80601f;border-radius:10px;background:#30291e;color:#e8d4a0;font-size:11px;font-weight:800;padding:7px 1px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .bottom-nav button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);color:#352306}
