@@ -291,3 +291,16 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
   #upgradeStatusPanel .village-choice-title{font-size:10px}
   #upgradeStatusPanel .village-choice-desc{font-size:7px}
 }
+
+
+/* 본마을 / 장인기지 탭 세로 높이 추가 축소 */
+#upgradeStatusPanel .village-choice{min-height:40px;padding:2px 5px;gap:0}
+#upgradeStatusPanel .village-choice-icon{font-size:14px;line-height:1}
+#upgradeStatusPanel .village-choice-title{font-size:10px;line-height:1.1}
+#upgradeStatusPanel .village-choice-desc{font-size:7px;line-height:1.05}
+@media(max-width:520px){
+  #upgradeStatusPanel .village-choice{min-height:36px;padding:2px 4px}
+  #upgradeStatusPanel .village-choice-icon{font-size:13px}
+  #upgradeStatusPanel .village-choice-title{font-size:9px}
+  #upgradeStatusPanel .village-choice-desc{font-size:6px}
+}
