@@ -194,16 +194,19 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .cct-priority-stat strong{display:block;color:#ffd36a;font-size:18px}
 .cct-priority-stat span{display:block;color:#bdc9d9;font-size:10px;margin-top:3px}
 .cct-priority-list{display:flex;flex-direction:column;gap:7px}
-.cct-priority-row{display:grid;grid-template-columns:27px 42px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2c394d;border:1px solid #4b5b72;border-left:3px solid #dca83e;border-radius:9px;padding:9px}
-.cct-priority-rank{font-weight:900;color:#ffd36a;text-align:center}
-.cct-priority-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-.cct-priority-meta{font-size:10px;line-height:1.5;color:#b9c7d9;margin-top:4px}
-.cct-priority-numbers{text-align:right;min-width:105px}
-.cct-priority-cost{font-size:12px;font-weight:800;color:#ffe09a}
-.cct-priority-time{font-size:10px;color:#a5e0bf;margin-top:4px}
+.cct-priority-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;background:#2c394d;border:1px solid #4b5b72;border-left:3px solid #dca83e;border-radius:8px;padding:6px 7px}
+.cct-priority-rank{font-size:10px;font-weight:900;color:#ffd36a;text-align:center}
+.cct-priority-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.cct-priority-icon{width:27px!important;height:27px!important;max-width:27px;object-fit:contain;flex:0 0 auto}
+.cct-priority-name{font-size:10px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.cct-priority-meta{font-size:8px;line-height:1.25;color:#b9c7d9;margin-top:0}
+.cct-priority-numbers{text-align:right;min-width:82px;max-width:116px}
+.cct-priority-cost{font-size:10px;font-weight:750;color:#ffe09a;line-height:1.2}
+.cct-priority-time{font-size:8px;color:#a5e0bf;margin-top:2px}
+.cct-priority-source{display:block;font-size:7px;color:#91a8c3;margin-top:2px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
 .cct-priority-missing{color:#ffb2a5}
 .cct-priority-empty{padding:18px 10px;text-align:center;color:#aebbd0;background:#1c2737;border-radius:9px;font-size:12px;line-height:1.6}
-@media(max-width:520px){.cct-priority-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cct-priority-row{grid-template-columns:22px minmax(0,1fr) auto;gap:5px;padding:8px}.cct-priority-numbers{min-width:88px}.cct-priority-name{font-size:12px}.cct-priority-cost{font-size:11px}}
+@media(max-width:520px){.cct-priority-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cct-priority-row{grid-template-columns:18px minmax(0,1fr) auto;gap:4px;padding:5px 6px}.cct-priority-icon{width:24px!important;height:24px!important;max-width:24px}.cct-priority-numbers{min-width:76px;max-width:102px}.cct-priority-name{font-size:9px}.cct-priority-meta{font-size:7px}.cct-priority-cost{font-size:9px}.cct-priority-time{font-size:7px}.cct-priority-source{font-size:6px}}
 
 /* 홈 화면 카리나 무대 사진 */
 .home-stage-link{display:block;width:min(92vw,720px);max-height:62vh;border:2px solid #9c742d;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.48)}
