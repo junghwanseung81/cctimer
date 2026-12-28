@@ -308,3 +308,29 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 /* 업글 현황 / 비용표 탭과 마을 선택 탭 사이 간격 */
 #upgradeStatusPanel .village-picker{margin-top:24px!important}
+
+
+/* 본마을 / 장인기지 버튼: 위쪽 여백을 두고 왼쪽에 작게 배치 */
+#upgradeStatusPanel .village-picker{
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center;
+  gap:8px!important;
+  margin:30px 0 14px!important;
+}
+#upgradeStatusPanel .village-choice{
+  flex:0 0 112px!important;
+  width:112px!important;
+  min-height:42px!important;
+  height:42px!important;
+  padding:3px 5px!important;
+  gap:0!important;
+  border-radius:7px!important;
+}
+#upgradeStatusPanel .village-choice-icon{font-size:13px!important;line-height:1!important}
+#upgradeStatusPanel .village-choice-title{font-size:10px!important;line-height:1.1!important}
+#upgradeStatusPanel .village-choice-desc{font-size:6px!important;line-height:1!important}
+@media(max-width:520px){
+  #upgradeStatusPanel .village-picker{margin-top:26px!important;gap:6px!important}
+  #upgradeStatusPanel .village-choice{flex-basis:100px!important;width:100px!important;min-height:40px!important;height:40px!important}
+}
