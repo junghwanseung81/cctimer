@@ -1,3 +1,11 @@
+/*
+ * 앱 전체에서 사용하는 공통 데이터와 상태를 정의합니다.
+ * - 저장소 키와 외부 데이터 주소
+ * - 계정 및 화면 선택 상태
+ * - 카테고리·마을 구분 정보
+ * - 영웅 장비 이름, 영웅 연결 정보, 아이콘 주소와 필터 순서
+ * 다른 기능 파일에서 이 값들을 참조하므로 데이터 정의만 담당합니다.
+ */
 "use strict";
 const STORAGE_KEY="COC_MULTI_TIMER_V1";
 const GIST_ID="a8449943df45100c5f1e1359cd9ec67a";
@@ -16,11 +24,13 @@ let buildingMetaMapping={};
 let mappingReady=false;
 let buildingStaticReady=false;
 
+// 화면에 표시할 데이터 카테고리의 한국어 이름입니다.
 const categories={
  buildings:"본마을 건물",traps:"본마을 함정",units:"본마을 유닛",siege_machines:"시즈 머신",
  heroes:"본마을 영웅",spells:"마법",pets:"펫",equipment:"영웅 장비",buildings2:"장인기지 건물",
  traps2:"장인기지 함정",units2:"장인기지 유닛",heroes2:"장인기지 영웅"
 };
+// 각 카테고리가 본마을 또는 장인기지 중 어디에 속하는지 구분합니다.
 const villageOf={buildings:"main",traps:"main",units:"main",siege_machines:"main",heroes:"main",spells:"main",pets:"main",equipment:"main",buildings2:"builder",traps2:"builder",units2:"builder",heroes2:"builder"};
 
 /* 장비 ID는 JSON의 data 값을 기준으로 매칭. 번호 표시는 ID 끝자리 + 1(1~64). */
@@ -70,6 +80,7 @@ const EQUIPMENT_INFO={
  "90000061":{en:"Portal Pendant",ko:"포털 펜던트",hero:"minion_prince",heroName:"미니언 프린스"},
  "90000063":{en:"Blizzard Axe",ko:"블리자드 도끼",hero:"barbarian_king",heroName:"바바리안 킹"}
 };
+// 장비 ID별 아이콘 이미지 주소입니다. 등록되지 않은 장비는 기본 이미지 처리 로직을 사용합니다.
 const EQUIPMENT_ICON_URLS={
  "90000000":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-barbarian-puppet-8.webp",
  "90000001":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-rage-vial-8.webp",
@@ -116,6 +127,7 @@ const EQUIPMENT_ICON_URLS={
  "90000053":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-rocket-backpack-2.webp",
  "90000060":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-revenge-card-2.webp"
 };
+// 장비 목록 등에서 사용할 영웅별 필터 선택 항목입니다.
 const HERO_FILTERS=[
  {id:"all",label:"전체"},
  {id:"barbarian_king",label:"바바리안 킹"},
@@ -126,5 +138,7 @@ const HERO_FILTERS=[
  {id:"dragon_duke",label:"드래곤 듀크"},
  {id:"unknown",label:"미확인"}
 ];
+// 영웅을 화면에 표시할 때 사용하는 고정 순서입니다.
 const HERO_ORDER=["barbarian_king","archer_queen","minion_prince","grand_warden","royal_champion","dragon_duke","unknown"];
+// 영웅별 기본 표시 아이콘(이모지)입니다.
 const HERO_EMOJI={barbarian_king:"👑",archer_queen:"🏹",minion_prince:"🪽",grand_warden:"🧙",royal_champion:"🛡️",dragon_duke:"🐉",unknown:"❔"};
