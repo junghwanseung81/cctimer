@@ -70,8 +70,15 @@
 <section id="view-upgrades" class="main-view">
 <div class="panel">
  <div class="top"><b>🏰 업그레이드 현황</b><button class="secondary" onclick="render()">새로고침</button></div>
- <div class="tabs"><button id="mainTab" class="tab active" onclick="selectVillage('main')">🏰 본마을</button><button id="builderTab" class="tab" onclick="selectVillage('builder')">🔨 장인기지</button></div>
- <div id="summary" class="status"></div><div id="upgradeList"></div>
+ <div class="upgrade-subtabs" role="tablist">
+  <button type="button" id="upgradeStatusTab" class="upgrade-subtab active" onclick="selectUpgradeSubtab('status')">⏱ 업글 현황</button>
+  <button type="button" id="upgradeCostTab" class="upgrade-subtab" onclick="selectUpgradeSubtab('cost')">💰 비용표</button>
+ </div>
+ <div id="upgradeStatusPanel" class="upgrade-subpanel active">
+  <div class="tabs"><button id="mainTab" class="tab active" onclick="selectVillage('main')">🏰 본마을</button><button id="builderTab" class="tab" onclick="selectVillage('builder')">🔨 장인기지</button></div>
+  <div id="summary" class="status"></div><div id="upgradeList"></div>
+ </div>
+ <div id="upgradeCostPanel" class="upgrade-subpanel">
  <section class="cct-priority" id="cctPriorityPanel">
   <div class="cct-priority-head"><b>📊 건물·함정 업그레이드 우선순위</b><span id="cctPriorityState" class="cct-priority-state">현재 계정 건물 정보 연결 대기</span></div>
   <div class="cct-priority-note">계정 선택 탭에서 이미 가져온 게임 JSON의 건물·함정 정보를 자동 사용합니다. 게임 JSON을 다시 붙여넣을 필요가 없습니다. 비용표는 아래에 한 번 등록하면 이 브라우저에 저장됩니다.</div>
@@ -86,6 +93,7 @@
   <div id="cctPriorityResults" class="cct-priority-list"><div class="cct-priority-empty">현재 계정의 건물 정보를 불러오면 여기에 우선순위가 표시됩니다.</div></div>
   <div class="cct-priority-note">※ 현재 업그레이드 중인 건물은 타이머 데이터와 대조해 대상 수량에서 제외합니다. 비용표에 없는 ID·레벨은 가격이나 시간을 임의로 추정하지 않습니다. 수량이 여러 레벨로 나뉘어 있으면 레벨별로 따로 계산합니다.</div>
  </section>
+ </div>
 </div>
 <div class="panel"><div class="status">이미지 제공: <a href="https://github.com/ClashKingInc/ClashKingAssets" target="_blank" rel="noopener">ClashKing Assets</a></div></div>
 </section>
