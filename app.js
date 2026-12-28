@@ -263,6 +263,33 @@ async function loadBuildingStaticData(){
  }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";}
 }
 async function loadMapping(){
+ const status=document.getElementById("mappingStatus");
+ try{
+  const rawUrl="https://gist.githubusercontent.com/rahulkhatri137/"+GIST_ID+"/raw/cocMapping.json";
+  const r=await fetch(rawUrl,{cache:"no-store"});
+  if(!r.ok)throw new Error("매핑 원본 다운로드 실패 (HTTP "+r.status+")");
+  const data=await r.json();
+  mapping={};assetMapping={};buildingMetaMapping={};
+  collectMappings(data);mappingReady=true;
+  status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";
+  await loadBuildingStaticData();
+  accounts.forEach(a=>{
+   a.upgrades.forEach(x=>x.name=getName(x.id));
+   a.heroLevels.forEach(x=>x.name=getName(x.id));
+   a.buildingItems.forEach(x=>{
+    const meta=buildingMetaMapping[String(x.id)]||{};
+    x.name=getName(x.id);
+    x.assetName=assetMapping[String(x.id)]||meta.name||mapping[String(x.id)]||"";
+    x.staticType=meta.type||x.staticType||"";
+    x.staticVillage=meta.village||x.staticVillage||"";
+   });
+  });
+  render();
+  if(document.getElementById("view-heroes")?.classList.contains("active"))selectInfoTab(currentInfoTab);
+ }catch(e){
+  status.textContent="⚠ 매핑 연결 실패: "+e.message;
+ }
+}
  const status=document.getElementById("mappingStatus");try{const r=await fetch("https://api.github.com/gists/"+GIST_ID,{cache:"no-store"});if(!r.ok)throw new Error("Gist 연결 실패");const gist=await r.json(),files=gist.files||{};let file=Object.values(files).find(f=>f.filename==="cocMapping.json");if(!file)file=Object.values(files).find(f=>f.filename.toLowerCase().endsWith(".json"));if(!file)throw new Error("매핑 파일 없음");let data;if(file.content)data=JSON.parse(file.content);else{const raw=await fetch(file.raw_url);if(!raw.ok)throw new Error("매핑 파일 다운로드 실패");data=await raw.json();}mapping={};assetMapping={};buildingMetaMapping={};collectMappings(data);mappingReady=true;status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";await loadBuildingStaticData();accounts.forEach(a=>{a.upgrades.forEach(x=>x.name=getName(x.id));a.heroLevels.forEach(x=>x.name=getName(x.id));a.buildingItems.forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||mapping[String(x.id)]||"";x.staticType=meta.type||x.staticType||"";x.staticVillage=meta.village||x.staticVillage||"";});});render();if(document.getElementById("view-heroes")?.classList.contains("active"))selectInfoTab(currentInfoTab);}catch(e){status.textContent="⚠ 매핑 연결 실패: "+e.message;}
 }
 function getName(id){return mapping[String(id)]||"미등록 ID: "+id}
