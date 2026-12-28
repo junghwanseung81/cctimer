@@ -373,3 +373,9 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .cct-priority-row .cct-priority-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .cct-priority-row .cct-priority-meta{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:8px;line-height:1.2}
 @media(max-width:520px){.cct-priority-row{grid-template-columns:18px 30px minmax(0,1fr) auto;gap:4px}.cct-priority-row.cct-priority-no-icon{grid-template-columns:18px minmax(0,1fr) auto}.cct-priority-row .cct-priority-icon.iconbox{width:30px;height:30px;min-width:30px}.cct-priority-row .cct-priority-meta{font-size:7px}}
+
+
+/* 골드패스 할인 선택 */
+.cct-goldpass-label{font-size:12px;font-weight:800;color:#f4d58a;white-space:nowrap}
+.cct-priority-controls #cctGoldPass{border-color:#b98b3e;background:#172437;color:#ffe4a8;font-weight:800;min-width:132px}
+@media(max-width:520px){.cct-goldpass-label{width:100%;margin-bottom:-3px}.cct-priority-controls #cctGoldPass{flex:1;min-width:0}}
