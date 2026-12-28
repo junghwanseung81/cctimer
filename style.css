@@ -229,6 +229,10 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 
 /* 업글 현황 내부 탭 */
+#view-upgrades #upgradeStatusPanel:not(.active),
+#view-upgrades #upgradeCostPanel:not(.active){display:none!important}
+#view-upgrades #upgradeStatusPanel.active,
+#view-upgrades #upgradeCostPanel.active{display:block!important}
 .upgrade-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
 .upgrade-subtab{margin:0;padding:12px 8px;border:1px solid #53647d;border-radius:9px;background:#303c50;color:#dce5f2;font-size:13px;font-weight:800}
 .upgrade-subtab.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);border-color:#fff0bd;color:#352306}
