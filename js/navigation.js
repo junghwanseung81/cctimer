@@ -1,3 +1,4 @@
+/* 정보 화면의 영웅·장비·펫·건물 탭을 전환하고 선택한 내용을 다시 그립니다. */
 function selectInfoTab(tab){
  const allowed=["heroes","equipment","pets","buildings"];
  if(!allowed.includes(tab))return;
@@ -22,6 +23,7 @@ function selectInfoTab(tab){
  }
 }
 
+/* 업글 현황 화면의 진행 상태와 비용 탭을 전환합니다. 비용 탭을 선택하면 우선순위 목록을 갱신합니다. */
 function selectUpgradeSubtab(tab){
  if(!["status","cost"].includes(tab))return;
  const status=document.getElementById("upgradeStatusPanel");
@@ -35,6 +37,7 @@ function selectUpgradeSubtab(tab){
  if(tab==="cost")renderUpgradePriority();
 }
 
+/* 하단 메뉴에서 선택한 메인 화면을 표시하고, 화면별 진입 시 필요한 데이터를 갱신합니다. */
 function switchMainView(view){
  if(!["home","completed","upgrades","heroes","settings"].includes(view))return;
  document.querySelectorAll(".main-view").forEach(s=>s.classList.toggle("active",s.id==="view-"+view));
