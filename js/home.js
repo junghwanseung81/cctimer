@@ -14,7 +14,7 @@ function renderHomeAccounts(){
   card.className="home-account-card";
   card.setAttribute("role","button");
   card.tabIndex=0;
-  card.setAttribute("aria-label",(account.name||((index+1)+"번 계정"))+", 마을회관 "+level+"레벨");
+  card.setAttribute("aria-label",(getAccountDisplayName(account)||((index+1)+"번 계정"))+", 마을회관 "+level+"레벨");
   const imageWrap=document.createElement("div");
   imageWrap.className="home-account-icon";
   const img=document.createElement("img");
@@ -46,7 +46,7 @@ function renderHomeAccounts(){
   const info=document.createElement("div");
   info.className="home-account-info";
   const name=document.createElement("strong");
-  name.textContent=account.name||((index+1)+"번 계정");
+  name.textContent=getAccountDisplayName(account)||((index+1)+"번 계정");
   const levelText=document.createElement("span");
   levelText.textContent=hasHall?"마을회관 "+level+"레벨":"마을회관 정보 없음";
   const meta=document.createElement("small");
