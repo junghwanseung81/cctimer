@@ -14,7 +14,7 @@ let maxLevelStaticData=null;
 let maxLevelLoading=null;
 let maxLevelVillage="main";
 let maxLevelFilter="all";
-function maxLevelGetId(item){return String(item?._id??item?.dataId??item?.data_id??item?.data??item?.id??"");}
+function maxLevelGetId(item){return String(item?.dataId??item?.data_id??item?.data??item?.id??item?._id??"");}
 function maxLevelGetHall(item){return Number(item?.required_townhall??item?.requiredTownHall??item?.required_town_hall??item?.townhall_level??item?.townHallLevel??0);}
 function maxLevelIsBuilder(item){
  const v=String(item?.village??item?.village_type??item?.villageType??"").toLowerCase();
@@ -69,7 +69,8 @@ function maxLevelCurrentInfo(account,item,category){
  }
  // 그 외 항목은 게임 JSON 원본의 data/lvl 구조 및 계정에 저장된 배열을 확인합니다.
  const aliases={
-  troops:["troops","units"],spells:["spells"],siege:["troops","siege_machines","siegeMachines"],
+  troops:["troopLevels","troops","units","units2","siege_machines","siegeMachines"],
+  spells:["spells"],siege:["troopLevels","troops","units","siege_machines","siegeMachines"],
   heroes:["heroLevels","heroes"],pets:["petLevels","pets"],
   equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]
  };
@@ -79,6 +80,7 @@ function maxLevelCurrentInfo(account,item,category){
   const arr=account?.[key];if(!Array.isArray(arr))return;
   arr.forEach(entry=>{
    if(!entry)return;
+   if(entry.village&&entry.village!==(maxLevelVillage==="builder"?"builder":"main"))return;
    const entryId=String(entry.id??entry.data??entry.dataId??entry.data_id??entry._id??"");
    const entryName=maxLevelNormalizeName(entry.name??entry.Name??entry.displayName);
    if((id&&entryId===id)||(entryName&&wantedNames.includes(entryName))){
