@@ -186,15 +186,34 @@ function renderMaxLevels(account){
  document.getElementById("maxLevelSource").textContent="게임 건물정보·JSON 연동";
  list.innerHTML="";
  if(!filtered.length){list.innerHTML='<div class="maxlevel-empty">표시할 항목이 없습니다. (최대 레벨 1인 항목은 제외됩니다.)</div>';return;}
- const groups=new Map();filtered.forEach(x=>{if(!groups.has(x.category))groups.set(x.category,[]);groups.get(x.category).push(x);});
- groups.forEach((items,category)=>{
+ const groupOrder=["건물","함정","유닛","마법","기타"];
+ const groupName=item=>item.sourceCategory==="buildings"?"건물":item.sourceCategory==="traps"?"함정":item.sourceCategory==="troops"||item.sourceCategory==="siege"||item.sourceCategory==="heroes"||item.sourceCategory==="pets"||item.sourceCategory==="equipment"?"유닛":item.sourceCategory==="spells"?"마법":"기타";
+ const groups=new Map();
+ filtered.forEach(x=>{const key=groupName(x);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);});
+ [...groups.keys()].sort((a,b)=>groupOrder.indexOf(a)-groupOrder.indexOf(b)).forEach(category=>{
+  const items=groups.get(category);
+  // 현재 레벨이 확인되는 항목을 위에, JSON에 없는 항목은 아래에 배치합니다.
+  items.sort((a,b)=>{
+   const aHas=maxLevelCurrentInfo(account,a,a.sourceCategory).level>0?1:0;
+   const bHas=maxLevelCurrentInfo(account,b,b.sourceCategory).level>0?1:0;
+   return bHas-aHas||a.name.localeCompare(b.name,"ko");
+  });
   const section=document.createElement("section");section.className="maxlevel-group";
-  const heading=document.createElement("div");heading.className="maxlevel-group-title";heading.textContent=category+" · "+items.length+"개";
+  const knownCount=items.filter(x=>maxLevelCurrentInfo(account,x,x.sourceCategory).level>0).length;
+  const heading=document.createElement("div");heading.className="maxlevel-group-title";heading.textContent=category+" · "+items.length+"개 (내 레벨 확인 "+knownCount+"개)";
   const wrap=document.createElement("div");wrap.className="maxlevel-table-wrap";
   const table=document.createElement("table");table.className="maxlevel-table";
   table.innerHTML="<thead><tr><th>항목</th><th>내 레벨</th><th>최대 레벨</th><th>진행률</th></tr></thead>";
   const tbody=document.createElement("tbody");
-  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({id:item.id,name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,hideFallback:true,alt:item.name});icon.classList.add("maxlevel-icon");if(icon.querySelector("img"))name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;if(item.isSuperTroop){title.classList.add(maxLevelSuperTroopActive(account,item)?"maxlevel-super-active":"maxlevel-super-inactive");}if(!maxLevelHasBuildingInJSON(account,item,item.sourceCategory)){title.classList.add("maxlevel-missing-in-json");title.title="JSON 건물 정보에 없는 항목";}const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);if(item.isSuperTroop){const status=document.createElement("small");status.className="maxlevel-super-status";status.textContent=maxLevelSuperTroopActive(account,item)?"활성화":"비활성화";details.appendChild(status);}const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);if(currentInfo.level>=item.max&&currentInfo.level>0)title.classList.add("maxlevel-is-max");const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
+  let missingDividerAdded=false;
+  items.forEach(item=>{
+   const hasCurrent=maxLevelCurrentInfo(account,item,item.sourceCategory).level>0;
+   if(!hasCurrent&&!missingDividerAdded){
+    missingDividerAdded=true;
+    const divider=document.createElement("tr");divider.className="maxlevel-missing-divider";
+    const cell=document.createElement("td");cell.colSpan=4;cell.textContent="아래 항목은 JSON에서 내 레벨을 찾지 못함";divider.appendChild(cell);tbody.appendChild(divider);
+   }
+   const tr=document.createElement("tr");if(!hasCurrent)tr.classList.add("maxlevel-no-current");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({id:item.id,name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,hideFallback:true,alt:item.name});icon.classList.add("maxlevel-icon");if(icon.querySelector("img"))name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;if(item.isSuperTroop){title.classList.add(maxLevelSuperTroopActive(account,item)?"maxlevel-super-active":"maxlevel-super-inactive");}if(!maxLevelHasBuildingInJSON(account,item,item.sourceCategory)){title.classList.add("maxlevel-missing-in-json");title.title="JSON 건물 정보에 없는 항목";}const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);if(item.isSuperTroop){const status=document.createElement("small");status.className="maxlevel-super-status";status.textContent=maxLevelSuperTroopActive(account,item)?"활성화":"비활성화";details.appendChild(status);}const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);if(currentInfo.level>=item.max&&currentInfo.level>0)title.classList.add("maxlevel-is-max");const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
   table.appendChild(tbody);wrap.appendChild(table);section.append(heading,wrap);list.appendChild(section);
  });
 }
