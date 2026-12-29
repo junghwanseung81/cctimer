@@ -199,15 +199,25 @@ add("hero_equipment/"+name+"/icon.webp");
 });
 return p;
 }
-// 이미지 요소를 만들고 후보 이미지를 순서대로 시도하며 실패 시 대체 아이콘을 표시합니다.
+// 이미지 후보가 모두 실패하면 저장소의 karina.webp를 대체 이미지로 표시합니다.
 function makeIcon(item){
 const box=document.createElement("div");box.className="iconbox";
 const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=item.fallbackIcon||"⚔";
 const img=document.createElement("img");
 const direct=item.iconUrl||item.img||"";
 const candidates=[...(direct?[direct]:[]),...imageCandidates(item)];
-if(!candidates.length){if(!item.hideFallback)box.appendChild(fallback);return box;}
-let index=0;img.alt=item.alt||item.name||"Clash of Clans";img.loading="lazy";img.decoding="async";
-img.onerror=()=>{index++;if(index<candidates.length)img.src=candidates[index];else{img.remove();if(item.hideFallback){box.remove();item.onImageFail?.();}else fallback.style.display="block";}};
-fallback.style.display="none";img.src=candidates[0];box.append(img,fallback);return box;
+let index=0,usingKarina=false;
+img.alt=item.alt||item.name||"Clash of Clans";img.loading="lazy";img.decoding="async";
+fallback.style.display="none";
+img.onerror=()=>{
+ if(!usingKarina&&index+1<candidates.length){index++;img.src=candidates[index];return;}
+ if(!usingKarina){usingKarina=true;img.alt="karina";img.src="assets/karina.webp";return;}
+ img.remove();
+ if(item.hideFallback){box.remove();item.onImageFail?.();}
+ else fallback.style.display="block";
+};
+box.append(img,fallback);
+if(candidates.length)img.src=candidates[0];
+else{usingKarina=true;img.alt="karina";img.src="assets/karina.webp";}
+return box;
 }
