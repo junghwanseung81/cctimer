@@ -1,3 +1,22 @@
+/* 태그에 등록된 플레이어 이름을 우선 표시하고, 미등록 태그는 기존 계정명을 사용합니다. */
+function getAccountDisplayName(account){
+ if(!account)return "";
+ const tag=String(account.tag||"").trim().toUpperCase();
+ return (tag&&playerNames[tag])?String(playerNames[tag]):(account.name||"계정");
+}
+async function loadPlayerNames(){
+ try{
+  const response=await fetch("player_names.json?v=20261229-playernames1",{cache:"no-store"});
+  if(!response.ok)throw new Error("player_names.json을 불러오지 못했습니다.");
+  const data=await response.json();
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("player_names.json 형식이 올바르지 않습니다.");
+  playerNames=Object.fromEntries(Object.entries(data).map(([tag,name])=>[String(tag).trim().toUpperCase(),String(name).trim()]).filter(([tag,name])=>tag&&name));
+  renderAccounts();
+  renderHomeAccounts();
+ }catch(error){
+  console.warn("플레이어 이름표를 불러오지 못했습니다.",error);
+ }
+}
 function newAccount(number){return {id:"account_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:number+"번 계정",tag:"",mainHallLevel:null,builderHallLevel:null,builderCount:null,mainBuilderCount:null,builderBaseBuilderCount:null,upgrades:[],heroLevels:[],equipmentLevels:[],petLevels:[],buildingItems:[],timestamp:null,updatedAt:null};}
 function initialize(){
  try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const data=JSON.parse(saved);if(Array.isArray(data.accounts)&&data.accounts.length){accounts=data.accounts;selectedAccount=Math.min(Number(data.selectedAccount)||0,accounts.length-1);currentVillage=data.currentVillage==="builder"?"builder":"main";}}}catch(e){console.error(e)}
@@ -9,8 +28,8 @@ function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({account
 function currentAccount(){return accounts[selectedAccount]}
 function renderAccounts(){
  const box=document.getElementById("accountTabs");box.innerHTML="";
- accounts.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="account-tab"+(i===selectedAccount?" active":"");const title=document.createElement("span");title.textContent=a.name;const small=document.createElement("small");small.textContent=getBuilderSummaryText(a);b.append(title,small);b.addEventListener("click",()=>switchAccount(i));box.appendChild(b);});
- document.getElementById("accountName").textContent=currentAccount().name;document.getElementById("accountTag").textContent=currentAccount().tag?"플레이어 태그: "+currentAccount().tag:"플레이어 태그 미등록";updateBuilderManager();
+ accounts.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="account-tab"+(i===selectedAccount?" active":"");const title=document.createElement("span");title.textContent=getAccountDisplayName(a);const small=document.createElement("small");small.textContent=getBuilderSummaryText(a);b.append(title,small);b.addEventListener("click",()=>switchAccount(i));box.appendChild(b);});
+ document.getElementById("accountName").textContent=getAccountDisplayName(currentAccount());document.getElementById("accountTag").textContent=currentAccount().tag?"플레이어 태그: "+currentAccount().tag:"플레이어 태그 미등록";updateBuilderManager();
 }
 function usesBuilder(category){return !["units","siege_machines","spells","pets","equipment","units2"].includes(category)}
 function getWorkingBuilderCount(account,village="main"){const now=Date.now();return (account.upgrades||[]).filter(x=>x.village===village&&usesBuilder(x.category)&&Number(x.endTime)>now).length}
