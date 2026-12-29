@@ -1,6 +1,6 @@
 /* ID 매핑과 저장소 아이콘 연결을 관리합니다. */
 
-// 재귀적으로 매핑 원본을 순회해 ID별 표시 이름, 영문 이름, 건물 메타정보를 구성합니다.
+// ID별 표시 이름, 영문 이름, 건물 메타정보를 구성합니다.
 function collectMappings(obj){
  if(!obj||typeof obj!=="object")return;
  if(Array.isArray(obj)){obj.forEach(collectMappings);return;}

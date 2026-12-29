@@ -24,7 +24,7 @@ function maxLevelIsBuilder(item){
  return v.includes("builder")||v.includes("builderbase")||v==="bh";
 }
 function maxLevelAllowed(item,hall){
- // Firecracker Tower는 TH19에서 해금되며 정적 데이터의 required_townhall 값이 비어 있어 별도 처리합니다.
+ // Firecracker Tower는 TH19에서 해금되므로 별도 처리합니다.
  if(maxLevelGetId(item)==="1000108"&&hall<19)return 0;
  const levels=Array.isArray(item?.levels)?item.levels:[];
  if(!levels.length){
