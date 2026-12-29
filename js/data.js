@@ -14,6 +14,7 @@ let buildingFilter="all";
 let mapping={};
 let assetMapping={};
 let buildingMetaMapping={};
+let playerNames={};
 let mappingReady=false;
 let buildingStaticReady=false;
 
