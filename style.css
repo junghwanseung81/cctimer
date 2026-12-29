@@ -386,3 +386,27 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 /* 정렬 글자 크기를 골드패스 글자와 동일하게 */
 .cct-priority-filter-row label{font-size:12px;font-weight:800;color:#f4d58a;white-space:nowrap}
+
+
+/* 마을회관별 만렙표 */
+.maxlevel-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.maxlevel-stat{background:#182333;border:1px solid #465873;border-radius:9px;padding:10px 5px;text-align:center}
+.maxlevel-stat strong{display:block;font-size:20px;color:#ffd34e}
+.maxlevel-stat span{font-size:10px;color:#c7d2e1}
+.maxlevel-toolbar{margin:10px 0}
+.maxlevel-toolbar input{width:100%;font-size:14px;padding:11px}
+.maxlevel-filters{display:flex;gap:6px;overflow-x:auto;padding:3px 0 9px}
+.maxlevel-filters button{white-space:nowrap;flex:0 0 auto;background:#39465b;color:#dce5f2;border:1px solid #53647d;margin:0;padding:9px 11px;font-size:12px}
+.maxlevel-filters button.active{background:linear-gradient(180deg,#ffe6a0,#c58b22);color:#352306;border-color:#fff0bd}
+.maxlevel-group{margin-top:14px}
+.maxlevel-group-title{background:#202a3b;color:#ffd36a;border-left:3px solid #e8a936;border-radius:7px;padding:10px 11px;font-size:14px;font-weight:bold}
+.maxlevel-table-wrap{overflow-x:auto;margin-top:7px;border:1px solid #465873;border-radius:9px}
+.maxlevel-table{width:100%;border-collapse:collapse;min-width:290px;font-size:12px}
+.maxlevel-table th,.maxlevel-table td{padding:9px 10px;text-align:left;border-bottom:1px solid #43516a}
+.maxlevel-table th{background:#182333;color:#aebbd0;font-size:10px;white-space:nowrap}
+.maxlevel-table td{background:#303c50;color:#f2f5fa}
+.maxlevel-table tr:last-child td{border-bottom:0}
+.maxlevel-table td:last-child{text-align:center;color:#ffd36a;font-weight:800;white-space:nowrap}
+.maxlevel-table .maxlevel-id{font-size:10px;color:#9eacc0}
+.maxlevel-empty{text-align:center;color:#9ba9bb;padding:22px 10px;font-size:13px;background:#202a3b;border-radius:9px;margin-top:10px}
+@media(max-width:520px){.maxlevel-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.maxlevel-table th,.maxlevel-table td{padding:8px 7px}}
