@@ -116,12 +116,14 @@ function maxLevelSourceEntries(data,village,hall){
     if(!item||maxLevelIsBuilder(item)!==(village==="builder"))return;
     if(item.is_seasonal===true||item.isSeasonal===true||item.seasonal===true)return;
     const id=maxLevelGetId(item);if(!id)return;
-    const max=maxLevelAllowed(item,hall);
+    const external=maxLevelExternalByHall.get(maxLevelExternalKey(village,hall));
+    const override=external?.overrides?.get(id);
+    const max=override?.max||maxLevelAllowed(item,hall);
     if(max<=1)return;
     let category=cat.label;
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
     const name=mapping[id]||item.name||item.Name||("ID "+id);
-    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",key:cat.key,iconCategory:cat.key==="troops"?"units":cat.key,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
+    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",iconUrl:override?.iconUrl||"",key:cat.key,iconCategory:cat.key==="troops"?"units":cat.key,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
    });
   });
  });
@@ -169,6 +171,12 @@ function renderMaxLevels(account){
  document.getElementById("maxLevelHall").textContent=hall?(maxLevelVillage==="builder"?"BH":"TH")+hall:"-";
  if(!hall){list.innerHTML='<div class="maxlevel-empty">계정 JSON에서 '+(maxLevelVillage==="builder"?"장인회관":"마을회관")+' 레벨을 확인할 수 없습니다.</div>';document.getElementById("maxLevelKinds").textContent="0";return;}
  if(!maxLevelStaticData){list.innerHTML='<div class="maxlevel-empty">게임 데이터 연결을 기다리는 중입니다.</div>';loadMaxLevelData();return;}
+ const externalKey=maxLevelExternalKey(maxLevelVillage,hall);
+ if(!maxLevelExternalByHall.has(externalKey)){
+  list.innerHTML='<div class="maxlevel-empty">COC.tools 기준 최대 레벨과 아이콘을 확인하고 있습니다. 누락 항목은 Goblins Farm 데이터로 보완합니다...</div>';
+  maxLevelEnsureExternalOverrides(maxLevelStaticData,account,maxLevelVillage).then(()=>renderMaxLevels(account));
+  return;
+ }
  const entries=maxLevelSourceEntries(maxLevelStaticData,maxLevelVillage,hall);
  const q=(document.getElementById("maxLevelSearch")?.value||"").trim().toLowerCase();
  const categories=[...new Set(entries.map(x=>x.category))];
@@ -179,7 +187,7 @@ function renderMaxLevels(account){
  });
  const filtered=entries.filter(x=>(maxLevelFilter==="all"||x.category===maxLevelFilter)&&(!q||[x.name,x.english,x.id,x.category].join(" ").toLowerCase().includes(q)));
  document.getElementById("maxLevelKinds").textContent=filtered.length.toLocaleString("ko-KR");
- document.getElementById("maxLevelSource").textContent="실시간";
+ document.getElementById("maxLevelSource").textContent=maxLevelExternalByHall.get(externalKey)?.source||"기본 데이터";
  list.innerHTML="";
  if(!filtered.length){list.innerHTML='<div class="maxlevel-empty">표시할 항목이 없습니다. (최대 레벨 1인 항목은 제외됩니다.)</div>';return;}
  const groups=new Map();filtered.forEach(x=>{if(!groups.has(x.category))groups.set(x.category,[]);groups.get(x.category).push(x);});
@@ -190,7 +198,120 @@ function renderMaxLevels(account){
   const table=document.createElement("table");table.className="maxlevel-table";
   table.innerHTML="<thead><tr><th>항목</th><th>내 레벨</th><th>최대 레벨</th><th>진행률</th></tr></thead>";
   const tbody=document.createElement("tbody");
-  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;if(item.isSuperTroop){title.classList.add(maxLevelSuperTroopActive(account,item)?"maxlevel-super-active":"maxlevel-super-inactive");}if(!maxLevelHasBuildingInJSON(account,item,item.sourceCategory)){title.classList.add("maxlevel-missing-in-json");title.title="JSON 건물 정보에 없는 항목";}const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);if(item.isSuperTroop){const status=document.createElement("small");status.className="maxlevel-super-status";status.textContent=maxLevelSuperTroopActive(account,item)?"활성화":"비활성화";details.appendChild(status);}const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);if(currentInfo.level>=item.max&&currentInfo.level>0)title.classList.add("maxlevel-is-max");const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
+  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,iconUrl:item.iconUrl,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;if(item.isSuperTroop){title.classList.add(maxLevelSuperTroopActive(account,item)?"maxlevel-super-active":"maxlevel-super-inactive");}if(!maxLevelHasBuildingInJSON(account,item,item.sourceCategory)){title.classList.add("maxlevel-missing-in-json");title.title="JSON 건물 정보에 없는 항목";}const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);if(item.isSuperTroop){const status=document.createElement("small");status.className="maxlevel-super-status";status.textContent=maxLevelSuperTroopActive(account,item)?"활성화":"비활성화";details.appendChild(status);}const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);if(currentInfo.level>=item.max&&currentInfo.level>0)title.classList.add("maxlevel-is-max");const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
   table.appendChild(tbody);wrap.appendChild(table);section.append(heading,wrap);list.appendChild(section);
  });
+}
+
+
+/*
+ * 최대 레벨 외부 기준 데이터 우선순위:
+ * 1) COC.tools의 해당 TH/BH 페이지에 표시된 Max lvl 및 아이콘
+ * 2) COC.tools에서 찾지 못한 항목만 Goblins Farm의 공개 JSON으로 보완
+ * ClashKing static_data는 JSON ID와 이름을 연결하는 카탈로그로만 사용합니다.
+ */
+const MAXLEVEL_GOBLINS_BASE="https://raw.githubusercontent.com/GoblinsFarm/clash-of-clans-data/main/data/";
+const maxLevelExternalByHall=new Map();
+const maxLevelExternalLoading=new Map();
+
+function maxLevelExternalKey(village,hall){return (village==="builder"?"builder":"main")+":"+Number(hall);}
+function maxLevelCatalog(data,village){
+ const out=[];
+ MAXLEVEL_CATEGORIES.forEach(cat=>cat.keys.forEach(key=>{
+  const arr=data?.[key];if(!Array.isArray(arr))return;
+  arr.forEach(item=>{
+   if(!item||maxLevelIsBuilder(item)!==(village==="builder"))return;
+   const id=maxLevelGetId(item),name=String(item.name??item.Name??assetMapping[id]??"").trim();
+   if(id&&name)out.push({id,name,item,category:cat.key});
+  });
+ }));
+ return out;
+}
+function maxLevelParseCocTools(html,data,village){
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ const catalog=maxLevelCatalog(data,village);
+ const byName=new Map();
+ catalog.forEach(x=>{const k=maxLevelNormalizeName(x.name);if(k&&!byName.has(k))byName.set(k,x);});
+ const overrides=new Map();
+ doc.querySelectorAll("table").forEach(table=>{
+  const headers=Array.from(table.querySelectorAll("thead th")).map(x=>x.textContent.trim().toLowerCase());
+  let maxIndex=headers.findIndex(x=>x.includes("max")&&(x.includes("lvl")||x.includes("level")));
+  if(maxIndex<0)return;
+  table.querySelectorAll("tbody tr").forEach(row=>{
+   const cells=Array.from(row.querySelectorAll("td"));if(!cells[maxIndex])return;
+   const maxMatch=cells[maxIndex].textContent.trim().match(/^\s*(\d+)/);if(!maxMatch)return;
+   const max=Number(maxMatch[1]);if(!Number.isFinite(max)||max<=0)return;
+   const rowText=cells.map(x=>x.textContent||"").join(" ");
+   const normalizedRow=maxLevelNormalizeName(rowText);
+   let match=null,bestLength=0;
+   catalog.forEach(candidate=>{
+    const key=maxLevelNormalizeName(candidate.name);
+    if(key.length>bestLength&&key.length>=3&&normalizedRow.includes(key)){match=candidate;bestLength=key.length;}
+   });
+   if(!match)return;
+   const image=row.querySelector("img");
+   const iconUrl=image?(image.currentSrc||image.src||image.getAttribute("src")||""):"";
+   overrides.set(match.id,{max,iconUrl,source:"COC.tools"});
+  });
+ });
+ return overrides;
+}
+async function maxLevelFetchGoblinsFallback(data,village,hall,overrides){
+ const files=village==="builder"
+  ?["bb_buildings.json","bb_troops.json"]
+  :["buildings.json","traps.json","troops.json","spells.json","heroes.json","pets.json","equipment.json"];
+ const catalog=maxLevelCatalog(data,village);
+ const byName=new Map();
+ catalog.forEach(x=>{const k=maxLevelNormalizeName(x.name);if(k&&!byName.has(k))byName.set(k,x);});
+ const results=await Promise.all(files.map(async file=>{
+  try{const response=await fetch(MAXLEVEL_GOBLINS_BASE+file,{cache:"no-store"});if(!response.ok)return null;return await response.json();}
+  catch(error){return null;}
+ }));
+ let added=0;
+ results.filter(Boolean).forEach(dataset=>{
+  (dataset.entries||[]).forEach(entry=>{
+   const name=maxLevelNormalizeName(entry.name||entry.slug||"");
+   const match=byName.get(name);if(!match||overrides.has(match.id))return;
+   let cap=0;
+   (entry.tables||[]).forEach(table=>{
+    (table.records||[]).forEach(record=>{
+     const recordHall=Number(record.town_hall??record.builder_hall??record.builder_hall_level??record.hall??0);
+     const level=Number(record.level??record.lvl??0);
+     if(recordHall>0&&recordHall<=hall&&level>cap)cap=level;
+    });
+   });
+   if(cap>0){
+    overrides.set(match.id,{max:cap,iconUrl:"",source:"Goblins Farm"});
+    added++;
+   }
+  });
+ });
+ return added;
+}
+async function maxLevelEnsureExternalOverrides(data,account,village){
+ const hall=village==="builder"?Number(account?.builderHallLevel)||0:Number(account?.mainHallLevel)||0;
+ if(!hall)return;
+ const key=maxLevelExternalKey(village,hall);
+ if(maxLevelExternalByHall.has(key))return;
+ if(maxLevelExternalLoading.has(key))return maxLevelExternalLoading.get(key);
+ const task=(async()=>{
+  const overrides=new Map();
+  let cocCount=0,goblinsCount=0,cocError="";
+  const pageUrl="https://coc.tools/"+(village==="builder"?"bh":"th")+hall;
+  try{
+   const response=await fetch(pageUrl,{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const html=await response.text();
+   const parsed=maxLevelParseCocTools(html,data,village);
+   parsed.forEach((value,id)=>overrides.set(id,value));
+   cocCount=parsed.size;
+   if(!cocCount)throw new Error("COC.tools 페이지에서 Max lvl 표를 찾지 못했습니다.");
+  }catch(error){cocError=String(error.message||error);}
+  try{goblinsCount=await maxLevelFetchGoblinsFallback(data,village,hall,overrides);}
+  catch(error){goblinsCount=0;}
+  const source=cocCount&&goblinsCount?"COC.tools + Goblins Farm":cocCount?"COC.tools":goblinsCount?"Goblins Farm 보완":"기본 카탈로그";
+  maxLevelExternalByHall.set(key,{overrides,source,cocCount,goblinsCount,cocError});
+ }).finally(()=>maxLevelExternalLoading.delete(key));
+ maxLevelExternalLoading.set(key,task);
+ return task;
 }
