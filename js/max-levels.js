@@ -15,7 +15,7 @@ let maxLevelLoading=null;
 let maxLevelVillage="main";
 let maxLevelFilter="all";
 // 구역별 접힘 상태는 검색·필터·회관 전환 후에도 유지합니다.
-const maxLevelCollapsedGroups=new Set();
+const maxLevelGroupExpandedState=new Map();
 function maxLevelGetId(item){return String(item?.dataId??item?.data_id??item?.data??item?.id??item?._id??"");}
 function maxLevelSuperTroopActive(account,item){const ids=(account?.superTroopActiveIds||[]).map(String);const original=item?.super_troop?.original_id??item?.superTroop?.originalId??item?.original_id;return ids.includes(String(maxLevelGetId(item)))||(original!==undefined&&ids.includes(String(original)));}
 function maxLevelGetHall(item){return Number(item?.required_townhall??item?.requiredTownHall??item?.required_town_hall??item?.townhall_level??item?.townHallLevel??0);}
@@ -184,6 +184,8 @@ function renderMaxLevels(account){
   button.addEventListener("click",()=>setMaxLevelFilter(value));filters.appendChild(button);
  });
  const filtered=entries.filter(x=>(maxLevelFilter==="all"||x.category===maxLevelFilter)&&(!q||[x.name,x.english,x.id,x.category].join(" ").toLowerCase().includes(q)));
+ const allGuide=document.getElementById("maxLevelAllGuide");
+ if(allGuide)allGuide.hidden=maxLevelFilter!=="all"||!filtered.length;
  document.getElementById("maxLevelKinds").textContent=filtered.length.toLocaleString("ko-KR");
  document.getElementById("maxLevelSource").textContent="게임 건물정보·JSON 연동";
  list.innerHTML="";
@@ -208,17 +210,20 @@ function renderMaxLevels(account){
   const headingLabel=document.createElement("span");headingLabel.textContent=category+" · "+items.length+"개 (내 레벨 확인 "+knownCount+"개)";
   const headingIcon=document.createElement("span");headingIcon.className="maxlevel-group-toggle-icon";
   const wrap=document.createElement("div");wrap.className="maxlevel-table-wrap";wrap.id=heading.getAttribute("aria-controls");
-  const initiallyCollapsed=maxLevelCollapsedGroups.has(groupStateKey);
-  wrap.hidden=initiallyCollapsed;
-  heading.setAttribute("aria-expanded",String(!initiallyCollapsed));
-  headingIcon.textContent=initiallyCollapsed?"＋":"－";
+  // 전체 분류에서는 모든 구역을 접고, 개별 분류에서는 해당 구역을 펼쳐 보여줍니다.
+  const initiallyExpanded=maxLevelGroupExpandedState.has(groupStateKey)
+   ?maxLevelGroupExpandedState.get(groupStateKey)
+   :maxLevelFilter!=="all";
+  wrap.hidden=!initiallyExpanded;
+  heading.setAttribute("aria-expanded",String(initiallyExpanded));
+  headingIcon.textContent=initiallyExpanded?"접기":"열기";
   heading.append(headingLabel,headingIcon);
   heading.addEventListener("click",()=>{
-   const collapsed=!maxLevelCollapsedGroups.has(groupStateKey);
-   if(collapsed)maxLevelCollapsedGroups.add(groupStateKey);else maxLevelCollapsedGroups.delete(groupStateKey);
-   wrap.hidden=collapsed;
-   heading.setAttribute("aria-expanded",String(!collapsed));
-   headingIcon.textContent=collapsed?"＋":"－";
+   const expanded=wrap.hidden;
+   maxLevelGroupExpandedState.set(groupStateKey,expanded);
+   wrap.hidden=!expanded;
+   heading.setAttribute("aria-expanded",String(expanded));
+   headingIcon.textContent=expanded?"접기":"열기";
   });
   const table=document.createElement("table");table.className="maxlevel-table";
   table.innerHTML="<thead><tr><th>항목</th><th>내 레벨</th><th>최대 레벨</th><th>진행률</th></tr></thead>";
