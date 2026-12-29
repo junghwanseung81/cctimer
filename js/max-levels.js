@@ -55,7 +55,7 @@ function maxLevelGetAccountIndex(account){
   const name=maxLevelNormalizeName(x.name);if(name)nameSet.add(name);
  });
  const levels={};
- const aliases={troops:["troopLevels","troops","units","units2","siege_machines","siegeMachines"],spells:["spells"],siege:["troopLevels","troops","units","siege_machines","siegeMachines"],heroes:["heroLevels","heroes"],pets:["petLevels","pets"],equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]};
+ const aliases={troops:["troopLevels","troops","units","units2","siege_machines","siegeMachines"],spells:["spellLevels","spells"],siege:["troopLevels","troops","units","siege_machines","siegeMachines"],heroes:["heroLevels","heroes"],pets:["petLevels","pets"],equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]};
  Object.entries(aliases).forEach(([category,keys])=>{
   const map=new Map();
   keys.forEach(key=>(Array.isArray(account[key])?account[key]:[]).forEach(entry=>{
