@@ -39,6 +39,20 @@ function maxLevelAllowed(item,hall){
  return max;
 }
 function maxLevelNormalizeName(value){return String(value??"").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");}
+function maxLevelHasBuildingInJSON(account,item,category){
+ if(category!=="buildings"&&category!=="traps")return true;
+ const village=maxLevelVillage;
+ const expectedCategory=category==="traps"?"traps":"buildings";
+ const id=String(maxLevelGetId(item));
+ const wantedName=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
+ return (account?.buildingItems||[]).some(x=>{
+  if(x.village!==village)return false;
+  const itemCategory=String(x.category||"");
+  if(!itemCategory.startsWith(expectedCategory))return false;
+  if(String(x.id)===id)return true;
+  return !!wantedName&&maxLevelNormalizeName(x.name)===wantedName;
+ });
+}
 function maxLevelCurrentInfo(account,item,category){
  const id=maxLevelGetId(item);
  const wantedName=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
@@ -179,7 +193,7 @@ function renderMaxLevels(account){
   const table=document.createElement("table");table.className="maxlevel-table";
   table.innerHTML="<thead><tr><th>항목</th><th>내 레벨</th><th>최대 레벨</th><th>진행률</th></tr></thead>";
   const tbody=document.createElement("tbody");
-  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
+  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;if(!maxLevelHasBuildingInJSON(account,item,item.sourceCategory)){title.classList.add("maxlevel-missing-in-json");title.title="JSON 건물 정보에 없는 항목";}const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
   table.appendChild(tbody);wrap.appendChild(table);section.append(heading,wrap);list.appendChild(section);
  });
 }
