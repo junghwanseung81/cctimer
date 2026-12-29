@@ -2,10 +2,14 @@ function parseTimestamp(value){const n=Number(value);if(!Number.isFinite(n))thro
 async function importClipboardJSON(){
  const status=document.getElementById("clipboardStatus"),input=document.getElementById("jsonInput");
  try{
-  const accountNumber=selectedAccount+1;
+  // 선택한 계정 순번에 맞는 JSON 파일을 불러옵니다. (1번=coc1.json, 2번=coc2.json, 3번=coc3.json ...)
+  const accountNumber=Number(selectedAccount)+1;
+  if(!Number.isInteger(accountNumber)||accountNumber<1)throw new Error("선택한 계정 번호를 확인할 수 없습니다.");
   const fileName="coc"+accountNumber+".json";
   status.textContent=fileName+" 불러오는 중...";
-  const response=await fetch("./"+fileName+"?ts="+Date.now(),{cache:"no-store"});
+  const fileUrl=new URL(fileName,window.location.href);
+  fileUrl.searchParams.set("ts",String(Date.now()));
+  const response=await fetch(fileUrl.toString(),{cache:"no-store"});
   if(!response.ok)throw new Error(fileName+" 파일을 불러오지 못했습니다. (HTTP "+response.status+")");
   const raw=await response.text();
   const parsed=parseImportedJSON(raw);
