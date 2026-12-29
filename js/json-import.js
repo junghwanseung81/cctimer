@@ -65,7 +65,7 @@ function importJSON(){
   if(playerName && /^\d+번 계정$/.test(String(a.name||""))) a.name=playerName;
   if(mainHall&&mainHall.lvl!==undefined)a.mainHallLevel=Number(mainHall.lvl);if(builderHall&&builderHall.lvl!==undefined)a.builderHallLevel=Number(builderHall.lvl);a.timestamp=timestamp;a.updatedAt=Date.now();a.tag=json.tag||a.tag||"";
   document.getElementById("manualPasteArea")?.classList.add("hidden");document.getElementById("jsonInput").value="";document.getElementById("clipboardStatus").textContent="JSON 가져오기 완료";
-  renderAccounts();render();saveData();renderUpgradePriority();renderHeroes(a);if(document.getElementById("view-heroes")?.classList.contains("active"))selectInfoTab(currentInfoTab);
+  renderAccounts();render();saveData();renderHomeAccounts();renderUpgradePriority();renderHeroes(a);if(document.getElementById("view-heroes")?.classList.contains("active"))selectInfoTab(currentInfoTab);
   alert("입력 완료!\n본마을 업그레이드: "+result.filter(x=>x.village==="main").length+"개\n장인기지 업그레이드: "+result.filter(x=>x.village==="builder").length+"개\n영웅 레벨 정보: "+heroLevels.length+"명\n영웅 장비: "+equipmentLevels.length+"개\n보유 펫: "+petLevels.length+"마리\n건물·함정: "+buildingItems.length+"종류");
  }catch(e){alert("JSON 처리 오류: "+e.message)}
 }
