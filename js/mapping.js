@@ -144,80 +144,61 @@ const PET_ASSET_SLUGS={
  "73000004":"phoenix","73000007":"poison_lizard","73000008":"diggy","73000009":"frosty",
  "73000010":"spirit_fox","73000011":"angry_jelly","73000016":"sneezy","73000017":"greedy_raven"
 };
-// 항목 종류와 레벨에 맞는 이미지 경로 후보를 우선순위대로 생성합니다.
+// 모든 아이콘은 저장소의 assets 폴더 안에 있는 파일만 사용합니다.
 function imageCandidates(item){
 const mapped=assetMapping[String(item.id||"")]||buildingMetaMapping[String(item.id||"")]?.name||"";
 const raw=String(item.assetName||item.englishName||item.nameEn||mapped||item.name||"").trim();
 if(!raw||String(item.name||"").startsWith("미등록 ID"))return[];
 const level=Math.max(1,Number(item.level)||1);
-const baseSlug=buildingAssetSlug(raw);
-const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
-const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}},addLocal=x=>{const url="assets/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
+const names=[...new Set([buildingAssetSlug(raw),slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
 const category=String(item.category||"");
 if(category==="heroes"||category==="heroes2"){
  const heroSlug=HERO_ASSET_SLUGS[String(item.id||"")]||slug(raw);
- return heroSlug?["assets/heroes/"+heroSlug+"/icon.webp",ASSET+"/heroes/"+heroSlug+"/icon.webp"]:[];
+ return heroSlug?["assets/heroes/"+heroSlug+"/icon.webp"]:[];
 }
 if(category==="pets"){
  const petSlug=PET_ASSET_SLUGS[String(item.id||"")];
  return petSlug?["assets/pets/"+petSlug+"/icon.webp"]:[];
 }
-if(category==="equipment"){
- const equipmentSlug=slug(raw);
- return ["assets/equipment/icon.webp"];
-}
+if(category==="equipment")return ["assets/equipment/icon.webp"];
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
+const candidates=[];
 names.forEach(name=>{
-if(category==="buildings"||category==="buildings2"){
-// 저장소 assets의 로컬 아이콘을 우선 사용하고, 없으면 ClashKing 원본을 대체 경로로 시도합니다.
-addLocal("buildings/"+village+"/"+name+"/level_1.webp");
-add("buildings/"+village+"/"+name+"/level_"+level+".webp");
-if(level!==1)add("buildings/"+village+"/"+name+"/level_1.webp");
-add("buildings/"+village+"/"+name+"/icon.webp");
-}else if(category==="traps"||category==="traps2"){
-// 함정도 저장소 assets의 로컬 아이콘을 먼저 사용합니다.
-addLocal("traps/"+village+"/"+name+"/level_1.webp");
-add("traps/"+village+"/"+name+"/level_"+level+".webp");
-if(level!==1)add("traps/"+village+"/"+name+"/level_1.webp");
-add("traps/"+village+"/"+name+"/icon.webp");
-}else if(category==="units"||category==="units2"||category==="siege_machines"){
-add("troops/"+name+"/icon.webp");
-add("troops/"+name+".webp");
-}else if(category==="heroes"||category==="heroes2"){
-add("heroes/"+name+"/icon.webp");
-add("heroes/"+name+".webp");
-add("heroes/"+name+"/level_"+level+".webp");
-}else if(category==="spells"){
-add("spells/"+name+".webp");
-add("spells/"+name+"/icon.webp");
-}else if(category==="equipment"){
-add("equipment/"+name+".webp");
-add("equipment/"+name+"/icon.webp");
-add("hero-equipment/"+name+".webp");
-add("hero_equipment/"+name+"/icon.webp");
-}
+ if(category==="buildings"||category==="buildings2"){
+  candidates.push("assets/buildings/"+village+"/"+name+"/level_1.webp");
+  candidates.push("assets/buildings/"+village+"/"+name+"/level_"+level+".webp");
+  candidates.push("assets/buildings/"+village+"/"+name+"/icon.webp");
+ }else if(category==="traps"||category==="traps2"){
+  candidates.push("assets/traps/"+village+"/"+name+"/level_1.webp");
+  candidates.push("assets/traps/"+village+"/"+name+"/level_"+level+".webp");
+  candidates.push("assets/traps/"+village+"/"+name+"/icon.webp");
+ }else if(category==="units"||category==="units2"||category==="siege_machines"){
+  candidates.push("assets/troops/"+name+"/icon.webp","assets/troops/"+name+".webp");
+ }else if(category==="spells"){
+  candidates.push("assets/spells/"+name+".webp","assets/spells/"+name+"/icon.webp");
+ }
 });
-return p;
+return [...new Set(candidates)];
 }
-// 이미지 후보가 모두 실패하면 저장소의 karina.webp를 대체 이미지로 표시합니다.
+// 저장소 assets의 아이콘만 시도하고, 없으면 저장소의 karina.webp를 대체 이미지로 사용합니다.
 function makeIcon(item){
 const box=document.createElement("div");box.className="iconbox";
 const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=item.fallbackIcon||"⚔";
 const img=document.createElement("img");
-const direct=item.iconUrl||item.img||"";
-const candidates=[...(direct?[direct]:[]),...imageCandidates(item)];
+const candidates=imageCandidates(item);
 let index=0,usingKarina=false;
 img.alt=item.alt||item.name||"Clash of Clans";img.loading="lazy";img.decoding="async";
 fallback.style.display="none";
 img.onerror=()=>{
  if(!usingKarina&&index+1<candidates.length){index++;img.src=candidates[index];return;}
- if(!usingKarina){usingKarina=true;img.alt="karina";img.src="assets/karina.webp";return;}
+ if(!usingKarina&&!item.hideFallback){usingKarina=true;img.alt="karina";img.src="assets/karina.webp";return;}
  img.remove();
  if(item.hideFallback){box.remove();item.onImageFail?.();}
  else fallback.style.display="block";
 };
 box.append(img,fallback);
 if(candidates.length)img.src=candidates[0];
-else{usingKarina=true;img.alt="karina";img.src="assets/karina.webp";}
+else if(!item.hideFallback){usingKarina=true;img.alt="karina";img.src="assets/karina.webp";}
+else{box.remove();item.onImageFail?.();}
 return box;
 }
