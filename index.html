@@ -123,7 +123,7 @@
  <div class="equipment-toolbar"><input id="equipmentSearch" class="equipment-search" type="search" placeholder="장비 이름 또는 ID 검색" oninput="renderEquipment(currentAccount())"></div>
  <div id="equipmentHeroFilters" class="equipment-filter"></div>
  <div id="equipmentList"><div class="equipment-empty">JSON을 불러오면 영웅 장비가 표시됩니다.</div></div>
- <div class="status">※ JSON의 equipment 배열에서 data(ID)와 lvl(레벨)을 읽습니다. 장비 아이콘은 저장소 assets/equipment/<장비폴더>/icon.webp를 우선 사용합니다. 저장소에 이미지가 없는 장비는 대체 아이콘으로 표시합니다.</div>
+ <div class="status">※ JSON의 equipment 배열에서 data(ID)와 lvl(레벨)을 읽어 장비 정보에 반영합니다. 장비 아이콘은 assets/equipment/<장비폴더>/icon.webp를 사용하며, 해당 이미지가 없거나 불러오지 못하면 assets/karina.webp를 표시합니다.</div>
 </div>
 
 
