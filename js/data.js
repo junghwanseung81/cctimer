@@ -7,6 +7,7 @@ let accounts=[];
 let selectedAccount=0;
 let currentVillage="main";
 let heroVillage="main";
+let currentInfoTab="maxlevels";
 let equipmentHeroFilter="all";
 let buildingVillage="main";
 let buildingFilter="all";
