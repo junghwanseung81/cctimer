@@ -1,9 +1,9 @@
 /* 정보 화면의 영웅·장비·펫·건물 탭을 전환하고 선택한 내용을 다시 그립니다. */
 function selectInfoTab(tab){
- const allowed=["heroes","equipment","pets","buildings"];
+ const allowed=["heroes","equipment","pets","buildings","maxlevels"];
  if(!allowed.includes(tab))return;
  currentInfoTab=tab;
- const ids={heroes:"info-heroes",equipment:"info-equipment",pets:"info-pets",buildings:"info-buildings"};
+ const ids={heroes:"info-heroes",equipment:"info-equipment",pets:"info-pets",buildings:"info-buildings",maxlevels:"info-maxlevels"};
  Object.entries(ids).forEach(([key,id])=>{
   const panel=document.getElementById(id);
   if(panel)panel.classList.toggle("active",key===tab);
@@ -20,6 +20,7 @@ function selectInfoTab(tab){
   if(tab==="equipment")renderEquipment(account);
   if(tab==="pets")renderPets(account);
   if(tab==="buildings")renderBuildings(account);
+  if(tab==="maxlevels")renderMaxLevels(account);
  }
 }
 
@@ -62,5 +63,5 @@ function switchMainView(view){
  if(view==="settings"){renderAccounts();}
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
- if(view==="heroes"){selectInfoTab(currentInfoTab);renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());}
+ if(view==="heroes"){selectInfoTab(currentInfoTab);renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());if(currentInfoTab==="maxlevels")renderMaxLevels(currentAccount());}
 }
