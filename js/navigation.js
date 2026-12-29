@@ -63,5 +63,23 @@ function switchMainView(view){
  if(view==="settings"){renderAccounts();}
  if(view==="completed")renderAllAccountSchedule();
  if(view==="upgrades"){render();renderUpgradePriority();}
- if(view==="heroes"){selectInfoTab(currentInfoTab);renderHeroes(currentAccount());renderEquipment(currentAccount());renderPets(currentAccount());renderBuildings(currentAccount());if(currentInfoTab==="maxlevels")renderMaxLevels(currentAccount());}
+ if(view==="heroes"){
+  const account=currentAccount();
+  selectInfoTab(currentInfoTab);
+  if(account){
+   renderHeroes(account);
+   renderEquipment(account);
+   renderPets(account);
+   renderBuildings(account);
+   if(currentInfoTab==="maxlevels")renderMaxLevels(account);
+  }
+  // 화면이 실제로 표시된 다음 한 번 더 그려 초기 진입 시 레이아웃/데이터 준비 순서에 따른 빈 패널을 방지합니다.
+  requestAnimationFrame(()=>{
+   if(!document.getElementById("view-heroes")?.classList.contains("active"))return;
+   const latest=currentAccount();
+   if(!latest)return;
+   selectInfoTab(currentInfoTab);
+   renderHeroes(latest);
+  });
+ }
 }
