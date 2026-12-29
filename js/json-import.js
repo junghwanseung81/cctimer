@@ -53,11 +53,11 @@ function resolveImportAccount(json){
   return currentAccount();
  }
  let index=accounts.findIndex(a=>String(a.tag||"").trim().toUpperCase()===tag);
+ const mappedName=String(playerNames[tag]||"").trim();
  if(index<0){
-  const mappedName=String(playerNames[tag]||"").trim();
   if(mappedName){
    index=accounts.findIndex(a=>String(a.name||"").trim()===mappedName&&(!a.tag||String(a.tag).trim().toUpperCase()===tag));
-   if(index<0)index=accounts.findIndex(a=>!a.tag&&/^\\d+번 계정$/.test(String(a.name||"")));
+   if(index<0)index=accounts.findIndex(a=>!a.tag&&/^\d+번 계정$/.test(String(a.name||"")));
    if(index>=0)accounts[index].name=mappedName;
   }else if(playerName){
    index=accounts.findIndex(a=>String(a.name||"").trim()===playerName&&!a.tag);
@@ -65,7 +65,7 @@ function resolveImportAccount(json){
  }
  if(index<0){
   const account=newAccount(accounts.length+1);
-  account.name=playerName||("새 계정 "+tag);
+  account.name=mappedName||playerName||("새 계정 "+tag);
   accounts.push(account);
   index=accounts.length-1;
  }
