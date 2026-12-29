@@ -450,3 +450,4 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 /* 만렙표: JSON 레벨이 해당 홀 최대 레벨에 도달한 항목 */
 .maxlevel-name-title.maxlevel-is-max{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}
+\n/* 슈퍼 유닛 강화 상태 */\n.maxlevel-name-title.maxlevel-super-inactive{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}\n.maxlevel-super-status{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#3a9b69;}\n.maxlevel-name-title.maxlevel-super-active{color:#3a9b69;}\n
