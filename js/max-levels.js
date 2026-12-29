@@ -37,30 +37,55 @@ function maxLevelAllowed(item,hall){
  return max;
 }
 function maxLevelNormalizeName(value){return String(value??"").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");}
-function maxLevelCurrentLevel(account,item,category){
+function maxLevelCurrentInfo(account,item,category){
+ const id=maxLevelGetId(item);
+ // 건물·함정의 실제 레벨은 JSON을 가져올 때 buildingItems에 ID/레벨/마을별로 저장됩니다.
+ if(category==="buildings"||category==="traps"){
+  const village=maxLevelVillage;
+  const matches=(account?.buildingItems||[]).filter(x=>String(x.id)===id&&x.village===village&&
+   (category==="traps"?String(x.category||"").startsWith("traps"):String(x.category||"").startsWith("buildings")));
+  if(!matches.length)return {level:0,label:"-",percent:null};
+  const levels={};
+  matches.forEach(x=>{
+   const distribution=x.levels&&typeof x.levels==="object"?x.levels:{[String(Number(x.level)||0)]:Number(x.count)||1};
+   Object.entries(distribution).forEach(([lv,count])=>{
+    const n=Number(lv),c=Number(count)||0;
+    if(n>0&&c>0)levels[n]=(levels[n]||0)+c;
+   });
+  });
+  const entries=Object.entries(levels).map(([lv,count])=>({level:Number(lv),count}));
+  if(!entries.length)return {level:0,label:"-",percent:null};
+  const highest=Math.max(...entries.map(x=>x.level));
+  const total=entries.reduce((n,x)=>n+x.count,0);
+  const weighted=entries.reduce((n,x)=>n+x.level*x.count,0);
+  const label=entries.sort((a,b)=>b.level-a.level).map(x=>"Lv."+x.level+(total>1?" ×"+x.count:"")).join(", ");
+  return {level:highest,label,percent:Math.min(100,Math.round(weighted/(total*item.max)*100))};
+ }
+ // 그 외 항목은 게임 JSON 원본의 data/lvl 구조 및 계정에 저장된 배열을 확인합니다.
  const aliases={
-  buildings:["buildings"],traps:["traps"],troops:["troops","units"],spells:["spells"],
-  siege:["troops","siege_machines","siegeMachines"],heroes:["heroes"],pets:["pets"],
-  equipment:["heroEquipment","hero_equipment","equipment"]
+  troops:["troops","units"],spells:["spells"],siege:["troops","siege_machines","siegeMachines"],
+  heroes:["heroLevels","heroes"],pets:["petLevels","pets"],
+  equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]
  };
- const keys=aliases[category]||[category], wantedId=maxLevelGetId(item);
- const wantedNames=[item?.name,item?.Name,mapping[wantedId]].map(maxLevelNormalizeName).filter(Boolean);
- let found=[];
+ const keys=aliases[category]||[category],wantedNames=[item?.name,item?.Name,mapping[id]].map(maxLevelNormalizeName).filter(Boolean);
+ const found=[];
  keys.forEach(key=>{
-  const arr=account?.[key];
-  if(!Array.isArray(arr))return;
+  const arr=account?.[key];if(!Array.isArray(arr))return;
   arr.forEach(entry=>{
    if(!entry)return;
-   const entryId=maxLevelGetId(entry);
+   const entryId=String(entry.id??entry.data??entry.dataId??entry.data_id??entry._id??"");
    const entryName=maxLevelNormalizeName(entry.name??entry.Name??entry.displayName);
-   if((wantedId&&entryId===wantedId)||(entryName&&wantedNames.includes(entryName))){
+   if((id&&entryId===id)||(entryName&&wantedNames.includes(entryName))){
     const level=Number(entry.level??entry.lvl??entry.currentLevel??entry.current_level);
     if(Number.isFinite(level)&&level>0)found.push(level);
    }
   });
  });
- return found.length?Math.max(...found):0;
+ if(!found.length)return {level:0,label:"-",percent:null};
+ const level=Math.max(...found);
+ return {level,label:"Lv. "+level,percent:Math.min(100,Math.round(level/item.max*100))};
 }
+
 function maxLevelSourceEntries(data,village){
  const out=[];
  MAXLEVEL_CATEGORIES.forEach(cat=>{
@@ -143,7 +168,7 @@ function renderMaxLevels(account){
   const table=document.createElement("table");table.className="maxlevel-table";
   table.innerHTML="<thead><tr><th>항목</th><th>내 레벨</th><th>최대 레벨</th><th>진행률</th></tr></thead>";
   const tbody=document.createElement("tbody");
-  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);const current=maxLevelCurrentLevel(account,item,item.sourceCategory);const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=current?"Lv. "+current:"-";const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=current?Math.min(100,Math.round(current/item.max*100)):0;progress.textContent=current?percent+"%":"-";if(current){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
+  items.forEach(item=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="maxlevel-name-cell";const icon=makeIcon({name:item.name,englishName:item.assetName,assetName:item.assetName,category:item.iconCategory,level:1,fallbackIcon:item.category==="건물"?"🏰":item.category==="함정"?"💣":item.category==="영웅"?"👑":item.category==="펫"?"🐾":item.category==="마법"?"✨":"⚔",alt:item.name});icon.classList.add("maxlevel-icon");name.appendChild(icon);const details=document.createElement("span");details.className="maxlevel-name-details";const title=document.createElement("span");title.className="maxlevel-name-title";title.textContent=item.name;const id=document.createElement("small");id.className="maxlevel-id";id.textContent="ID "+item.id;details.append(title,id);name.appendChild(details);const currentInfo=maxLevelCurrentInfo(account,item,item.sourceCategory);const mine=document.createElement("td");mine.className="maxlevel-current";mine.textContent=currentInfo.label;const max=document.createElement("td");max.className="maxlevel-max";max.textContent="Lv. "+item.max;const progress=document.createElement("td");progress.className="maxlevel-progress";const percent=currentInfo.percent;progress.appendChild(document.createTextNode(percent===null?"-":percent+"%"));if(percent!==null){const bar=document.createElement("span");bar.className="maxlevel-progress-bar";const fill=document.createElement("i");fill.style.width=percent+"%";bar.appendChild(fill);progress.appendChild(bar);}tr.append(name,mine,max,progress);tbody.appendChild(tr);});
   table.appendChild(tbody);wrap.appendChild(table);section.append(heading,wrap);list.appendChild(section);
  });
 }
