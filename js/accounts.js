@@ -3,7 +3,7 @@ function initialize(){
  try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const data=JSON.parse(saved);if(Array.isArray(data.accounts)&&data.accounts.length){accounts=data.accounts;selectedAccount=Math.min(Number(data.selectedAccount)||0,accounts.length-1);currentVillage=data.currentVillage==="builder"?"builder":"main";}}}catch(e){console.error(e)}
  if(!accounts.length){for(let i=1;i<=5;i++)accounts.push(newAccount(i));}
  accounts.forEach(a=>{if(!Array.isArray(a.upgrades))a.upgrades=[];if(!Array.isArray(a.heroLevels))a.heroLevels=[];if(!Array.isArray(a.equipmentLevels))a.equipmentLevels=[];if(!Array.isArray(a.petLevels))a.petLevels=[];if(!Array.isArray(a.buildingItems))a.buildingItems=[];if(a.mainBuilderCount==null&&a.builderCount!=null)a.mainBuilderCount=Number(a.builderCount);a.mainBuilderCount=[2,3,4,5,6].includes(Number(a.mainBuilderCount))?Number(a.mainBuilderCount):null;a.builderBaseBuilderCount=[1,2,3].includes(Number(a.builderBaseBuilderCount))?Number(a.builderBaseBuilderCount):null;});
- renderAccounts();render();renderUpgradePriority();
+ renderAccounts();render();renderHomeAccounts();renderUpgradePriority();
 }
 function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({accounts,selectedAccount,currentVillage}));document.getElementById("saveStatus").textContent="✓ 저장 완료 · "+new Date().toLocaleTimeString();}catch(e){document.getElementById("saveStatus").textContent="저장 실패: "+e.message;}}
 function currentAccount(){return accounts[selectedAccount]}
