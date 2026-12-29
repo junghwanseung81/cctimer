@@ -442,3 +442,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .maxlevel-progress-bar i{display:block;height:100%;background:#55ce91;border-radius:8px}
 @media(max-width:520px){.maxlevel-table{min-width:390px}.maxlevel-table th,.maxlevel-table td{padding:8px 6px}.maxlevel-progress{min-width:62px}.maxlevel-progress-bar{width:42px}}
 
+
+
+/* 만렙표: JSON 건물 정보에 없는 건물·방어시설·함정 */
+.maxlevel-name-title.maxlevel-missing-in-json{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}
