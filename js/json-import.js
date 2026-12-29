@@ -18,7 +18,19 @@ function importJSON(){
   const raw=document.getElementById("jsonInput").value.trim();if(!raw)return alert("JSON을 입력하세요.");const json=parseImportedJSON(raw);if(!json||typeof json!=="object"||Array.isArray(json))return alert("계정 JSON 객체 형식이 아닙니다.");if(json.timestamp===undefined)return alert("JSON timestamp가 없습니다.");
   const timestamp=parseTimestamp(json.timestamp);const mainHall=(json.buildings||[]).find(x=>Number(x.data)===1000001);const builderHall=(json.buildings2||[]).find(x=>Number(x.data)===1000034);const result=[],heroLevels=[];
   Object.keys(categories).forEach(category=>{if(!Array.isArray(json[category]))return;json[category].forEach(item=>{if(!item||item.data===undefined)return;if(category==="heroes"||category==="heroes2"){if(item.lvl!==undefined){const heroTimer=Number(item.timer)||0;heroLevels.push({id:String(item.data),name:getName(item.data),category,level:item.lvl,timer:heroTimer,endTime:heroTimer>0?timestamp+heroTimer*1000:0,village:villageOf[category]});}}if(item.timer===undefined)return;const seconds=Number(item.timer);if(!Number.isFinite(seconds)||seconds<0)return;result.push({id:String(item.data),name:getName(item.data),category,categoryName:categories[category],village:villageOf[category],level:item.lvl??"-",seconds,endTime:timestamp+seconds*1000});});});
-  const equipmentLevels=extractEquipment(json);const petLevels=extractPets(json);const buildingItems=extractBuildingItems(json);const a=currentAccount();a.upgrades=result;a.heroLevels=heroLevels;a.equipmentLevels=equipmentLevels;a.petLevels=petLevels;a.buildingItems=buildingItems;
+  const equipmentLevels=extractEquipment(json);const petLevels=extractPets(json);const buildingItems=extractBuildingItems(json);
+  // 병력의 현재 레벨은 업그레이드 중인지와 무관하게 전체 보유 목록에서 저장합니다.
+  const troopLevels=[];
+  ["units","units2","siege_machines"].forEach(category=>{
+   const arr=Array.isArray(json[category])?json[category]:[];
+   arr.forEach(item=>{
+    if(!item||item.data===undefined)return;
+    const level=Number(item.lvl??item.level??0);
+    if(!Number.isFinite(level)||level<=0)return;
+    troopLevels.push({id:String(item.data),name:getName(item.data),category,level,village:villageOf[category]||"main"});
+   });
+  });
+  const a=currentAccount();a.upgrades=result;a.heroLevels=heroLevels;a.equipmentLevels=equipmentLevels;a.petLevels=petLevels;a.buildingItems=buildingItems;a.troopLevels=troopLevels;
   // Use the in-game player name when the account still has its generated default label.
   const playerName=String(json.name??json.playerName??json.player?.name??json.player?.playerName??"").trim();
   if(playerName && /^\d+번 계정$/.test(String(a.name||""))) a.name=playerName;
