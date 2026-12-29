@@ -25,6 +25,6 @@ function setBuilderCount(n){n=Number(n);if(![2,3,4,5,6].includes(n))return;curre
 function setBuilderBaseCount(n){n=Number(n);if(![1,2,3].includes(n))return;currentAccount().builderBaseBuilderCount=n;updateBuilderManager();renderAccounts();saveData();render()}
 function updateAccountTabStatuses(){Array.from(document.getElementById("accountTabs").children).forEach((b,i)=>{const s=b.querySelector("small");if(s&&accounts[i])s.textContent=getBuilderSummaryText(accounts[i]);})}
 function switchAccount(i){selectedAccount=i;document.getElementById("jsonInput").value="";renderAccounts();render();saveData();renderUpgradePriority();if(document.getElementById("view-heroes")?.classList.contains("active"))selectInfoTab(currentInfoTab)}
-function addAccount(){accounts.push(newAccount(accounts.length+1));selectedAccount=accounts.length-1;renderAccounts();render();saveData()}
-function renameAccount(){const a=currentAccount(),name=prompt("계정 이름",a.name);if(name===null||!name.trim())return;a.name=name.trim();renderAccounts();saveData()}
-function deleteAccount(){if(accounts.length<=1)return alert("계정은 최소 1개 이상 유지해야 합니다.");if(!confirm("선택한 계정을 삭제할까요?"))return;accounts.splice(selectedAccount,1);selectedAccount=Math.min(selectedAccount,accounts.length-1);renderAccounts();render();saveData()}
+function addAccount(){accounts.push(newAccount(accounts.length+1));selectedAccount=accounts.length-1;renderAccounts();render();saveData();renderHomeAccounts()}
+function renameAccount(){const a=currentAccount(),name=prompt("계정 이름",a.name);if(name===null||!name.trim())return;a.name=name.trim();renderAccounts();saveData();renderHomeAccounts()}
+function deleteAccount(){if(accounts.length<=1)return alert("계정은 최소 1개 이상 유지해야 합니다.");if(!confirm("선택한 계정을 삭제할까요?"))return;accounts.splice(selectedAccount,1);selectedAccount=Math.min(selectedAccount,accounts.length-1);renderAccounts();render();saveData();renderHomeAccounts()}
