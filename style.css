@@ -451,3 +451,34 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 /* 만렙표: JSON 레벨이 해당 홀 최대 레벨에 도달한 항목 */
 .maxlevel-name-title.maxlevel-is-max{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}
 \n/* 슈퍼 유닛 강화 상태 */\n.maxlevel-name-title.maxlevel-super-inactive{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}\n.maxlevel-super-status{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#3a9b69;}\n.maxlevel-name-title.maxlevel-super-active{color:#3a9b69;}\n
+
+/* 만렙표 구역별 접기/펴기 */
+.maxlevel-group-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ width:100%;
+ text-align:left;
+ cursor:pointer;
+ font:inherit;
+ font-weight:bold;
+}
+.maxlevel-group-title:focus-visible{
+ outline:2px solid #ffd36a;
+ outline-offset:2px;
+}
+.maxlevel-group-toggle-icon{
+ flex:0 0 auto;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:25px;
+ height:25px;
+ border:1px solid rgba(255,211,106,.45);
+ border-radius:6px;
+ color:#ffd36a;
+ font-size:17px;
+ line-height:1;
+}
+.maxlevel-table-wrap[hidden]{display:none}
