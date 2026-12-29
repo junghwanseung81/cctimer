@@ -101,6 +101,21 @@ function maxLevelCurrentInfo(account,item,category){
   const label=entries.sort((a,b)=>b.level-a.level).map(x=>"Lv."+x.level+(total>1?" ×"+x.count:"")).join(", ");
   return {level:highest,label,percent:Math.min(100,Math.round(weighted/(total*item.max)*100))};
  }
+ // 마법은 JSON의 spells 배열을 별도 보유하므로, 저장된 원본 배열도 직접 확인해 ID/이름 매칭을 보강합니다.
+ if(category==="spells"){
+  const candidates=[...(Array.isArray(account.spellLevels)?account.spellLevels:[]),...(Array.isArray(account.spells)?account.spells:[])];
+  const matched=candidates.filter(entry=>{
+   if(!entry)return false;
+   const entryId=String(entry.id??entry.data??entry.dataId??entry.data_id??entry._id??"");
+   const entryName=maxLevelNormalizeName(entry.name??entry.Name??entry.displayName??"");
+   return (entryId!==""&&entryId===id)||(name!==""&&entryName===name);
+  });
+  const spellLevel=matched.reduce((highest,entry)=>{
+   const value=Number(entry.level??entry.lvl??entry.currentLevel??entry.current_level??0);
+   return Number.isFinite(value)&&value>highest?value:highest;
+  },0);
+  if(spellLevel>0)return {level:spellLevel,label:"Lv. "+spellLevel,percent:Math.min(100,Math.round(spellLevel/item.max*100))};
+ }
  const map=index.levels[category]||new Map(),key=village+":"+id,nameKey=village+":name:"+name;
  const level=Math.max(map.get(key)||0,name?map.get(nameKey)||0:0);
  return level>0?{level,label:"Lv. "+level,percent:Math.min(100,Math.round(level/item.max*100))}:{level:0,label:"-",percent:null};
@@ -122,7 +137,7 @@ function maxLevelSourceEntries(data,village,hall){
     const external=maxLevelExternalByHall.get(maxLevelExternalKey(village,hall));
     const override=external?.overrides?.get(id);
     const max=override?.max||maxLevelAllowed(item,hall);
-    if(max<=1)return;
+    if(max<=1&&cat.key!=="spells")return;
     let category=cat.label;
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
     const name=mapping[id]||item.name||item.Name||("ID "+id);
