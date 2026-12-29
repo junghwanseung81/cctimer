@@ -103,6 +103,7 @@
  <button type="button" class="tab" data-info-tab="equipment" onclick="selectInfoTab('equipment')">🛡 장비 정보</button>
  <button type="button" class="tab" data-info-tab="pets" onclick="selectInfoTab('pets')">🐾 펫 정보</button>
  <button type="button" class="tab" data-info-tab="buildings" onclick="selectInfoTab('buildings')">🏰 건물 정보</button>
+ <button type="button" class="tab" data-info-tab="maxlevels" onclick="selectInfoTab('maxlevels')">📊 만렙표</button>
 </div>
 
 <div class="panel info-panel active" id="info-heroes">
@@ -147,6 +148,17 @@
   <div class="status" style="margin-top:12px">※ 계정 선택 탭에서 JSON을 가져오면 buildings / traps / buildings2 / traps2 배열을 읽습니다. 이미지·건물 분류는 ClashKing Assets 및 ClashKing static_data를 ID로 연결합니다. 분류 정보가 없는 항목은 임의로 방어 시설로 추측하지 않고 기타/분류 미확인으로 표시합니다.</div>
  </div>
 
+ <div class="panel info-panel" id="info-maxlevels">
+  <div class="top"><b>📊 마을회관별 최대 레벨표</b><button class="secondary" onclick="loadMaxLevelData(true)">↻ 데이터 갱신</button></div>
+  <div id="maxLevelAccountLabel" class="status">현재 계정의 마을회관 레벨 기준</div>
+  <div class="tabs"><button id="maxLevelMainTab" class="tab active" onclick="selectMaxLevelVillage('main')">🏰 본마을</button><button id="maxLevelBuilderTab" class="tab" onclick="selectMaxLevelVillage('builder')">🔨 장인기지</button></div>
+  <div class="maxlevel-summary"><div class="maxlevel-stat"><strong id="maxLevelHall">-</strong><span>기준 회관</span></div><div class="maxlevel-stat"><strong id="maxLevelKinds">0</strong><span>표시 항목</span></div><div class="maxlevel-stat"><strong id="maxLevelSource">-</strong><span>데이터</span></div></div>
+  <div class="maxlevel-toolbar"><input id="maxLevelSearch" type="search" placeholder="이름 또는 ID 검색" oninput="renderMaxLevels(currentAccount())"></div>
+  <div id="maxLevelFilters" class="maxlevel-filters"></div>
+  <div id="maxLevelList"><div class="maxlevel-empty">게임 데이터 연결을 기다리는 중입니다.</div></div>
+  <div class="status">※ ClashKing 게임 정적 데이터 기준. 선택한 회관에서 도달 가능한 최대 레벨을 표시하며, 최대 레벨이 1인 항목은 제외합니다. 게임 업데이트에 따라 데이터가 갱신됩니다.</div>
+ </div>
+
 </section>
 
 
@@ -168,6 +180,7 @@
 <script src="js/json-helpers.js?v=20261229-split1" defer></script>
 <script src="js/pets.js?v=20261229-split1" defer></script>
 <script src="js/buildings.js?v=20261229-split1" defer></script>
+<script src="js/max-levels.js?v=20261229-maxlevels1" defer></script>
 <script src="js/json-import.js?v=20261229-split1" defer></script>
 <script src="js/heroes.js?v=20261229-split1" defer></script>
 <script src="js/equipment.js?v=20261229-split1" defer></script>
