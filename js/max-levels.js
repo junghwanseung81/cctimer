@@ -39,78 +39,74 @@ function maxLevelAllowed(item,hall){
  return max;
 }
 function maxLevelNormalizeName(value){return String(value??"").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");}
+// 계정 JSON은 화면을 그릴 때마다 반복 순회하지 않도록 ID/이름 인덱스를 캐시합니다.
+const maxLevelAccountIndexes=new WeakMap();
+const maxLevelEntriesCache=new WeakMap();
+function maxLevelGetAccountIndex(account){
+ let cached=maxLevelAccountIndexes.get(account);
+ if(cached)return cached;
+ const building={main:{buildings:new Set(),traps:new Set(),buildingNames:new Set(),trapNames:new Set()},builder:{buildings:new Set(),traps:new Set(),buildingNames:new Set(),trapNames:new Set()}};
+ (account.buildingItems||[]).forEach(x=>{
+  const village=x.village==="builder"?"builder":"main";
+  const category=String(x.category||"").startsWith("traps")?"traps":"buildings";
+  const idSet=building[village][category],nameSet=building[village][category==="traps"?"trapNames":"buildingNames"];
+  if(x.id!==undefined)idSet.add(String(x.id));
+  const name=maxLevelNormalizeName(x.name);if(name)nameSet.add(name);
+ });
+ const levels={};
+ const aliases={troops:["troopLevels","troops","units","units2","siege_machines","siegeMachines"],spells:["spells"],siege:["troopLevels","troops","units","siege_machines","siegeMachines"],heroes:["heroLevels","heroes"],pets:["petLevels","pets"],equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]};
+ Object.entries(aliases).forEach(([category,keys])=>{
+  const map=new Map();
+  keys.forEach(key=>(Array.isArray(account[key])?account[key]:[]).forEach(entry=>{
+   if(!entry)return;
+   const village=entry.village==="builder"?"builder":"main";
+   const id=String(entry.id??entry.data??entry.dataId??entry.data_id??entry._id??"");
+   const name=maxLevelNormalizeName(entry.name??entry.Name??entry.displayName);
+   const level=Number(entry.level??entry.lvl??entry.currentLevel??entry.current_level);
+   if(!Number.isFinite(level)||level<=0)return;
+   if(id){const k=village+":"+id;map.set(k,Math.max(map.get(k)||0,level));}
+   if(name){const k=village+":name:"+name;map.set(k,Math.max(map.get(k)||0,level));}
+  }));
+  levels[category]=map;
+ });
+ cached={building,levels};maxLevelAccountIndexes.set(account,cached);return cached;
+}
 function maxLevelHasBuildingInJSON(account,item,category){
  if(category!=="buildings"&&category!=="traps")return true;
- const village=maxLevelVillage;
- const expectedCategory=category==="traps"?"traps":"buildings";
- const id=String(maxLevelGetId(item));
- const wantedName=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
- return (account?.buildingItems||[]).some(x=>{
-  if(x.village!==village)return false;
-  const itemCategory=String(x.category||"");
-  if(!itemCategory.startsWith(expectedCategory))return false;
-  if(String(x.id)===id)return true;
-  return !!wantedName&&maxLevelNormalizeName(x.name)===wantedName;
- });
+ const index=maxLevelGetAccountIndex(account).building[maxLevelVillage];
+ const isTrap=category==="traps",ids=isTrap?index.traps:index.buildings;
+ const names=isTrap?index.trapNames:index.buildingNames;
+ const id=String(maxLevelGetId(item)),name=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
+ return ids.has(id)||(!!name&&names.has(name));
 }
 function maxLevelCurrentInfo(account,item,category){
- const id=maxLevelGetId(item);
- const wantedName=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
- // 건물·함정은 JSON의 data(ID)로 우선 대조하고, ID 표기가 다른 데이터는 이름으로도 대조합니다.
+ const id=maxLevelGetId(item),name=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
+ const village=maxLevelVillage,index=maxLevelGetAccountIndex(account);
  if(category==="buildings"||category==="traps"){
-  const village=maxLevelVillage;
-  const matches=(account?.buildingItems||[]).filter(x=>{
-   const sameVillage=x.village===village;
-   const sameCategory=category==="traps"?String(x.category||"").startsWith("traps"):String(x.category||"").startsWith("buildings");
-   const sameId=String(x.id)===id;
-   const sameName=wantedName&&maxLevelNormalizeName(x.name)===wantedName;
-   return sameVillage&&sameCategory&&(sameId||sameName);
-  });
+  const b=index.building[village],isTrap=category==="traps";
+  const matches=(account.buildingItems||[]).filter(x=>x.village===village&&(isTrap?String(x.category||"").startsWith("traps"):String(x.category||"").startsWith("buildings"))&&(String(x.id)===id||(name&&maxLevelNormalizeName(x.name)===name)));
   if(!matches.length)return {level:0,label:"-",percent:null};
   const levels={};
   matches.forEach(x=>{
    const distribution=x.levels&&typeof x.levels==="object"?x.levels:{[String(Number(x.level)||0)]:Number(x.count)||1};
-   Object.entries(distribution).forEach(([lv,count])=>{
-    const n=Number(lv),c=Number(count)||0;
-    if(n>0&&c>0)levels[n]=(levels[n]||0)+c;
-   });
+   Object.entries(distribution).forEach(([lv,count])=>{const n=Number(lv),cnt=Number(count)||0;if(n>0&&cnt>0)levels[n]=(levels[n]||0)+cnt;});
   });
   const entries=Object.entries(levels).map(([lv,count])=>({level:Number(lv),count}));
   if(!entries.length)return {level:0,label:"-",percent:null};
-  const highest=Math.max(...entries.map(x=>x.level));
-  const total=entries.reduce((n,x)=>n+x.count,0);
+  const highest=Math.max(...entries.map(x=>x.level)),total=entries.reduce((n,x)=>n+x.count,0);
   const weighted=entries.reduce((n,x)=>n+x.level*x.count,0);
   const label=entries.sort((a,b)=>b.level-a.level).map(x=>"Lv."+x.level+(total>1?" ×"+x.count:"")).join(", ");
   return {level:highest,label,percent:Math.min(100,Math.round(weighted/(total*item.max)*100))};
  }
- // 그 외 항목은 게임 JSON 원본의 data/lvl 구조 및 계정에 저장된 배열을 확인합니다.
- const aliases={
-  troops:["troopLevels","troops","units","units2","siege_machines","siegeMachines"],
-  spells:["spells"],siege:["troopLevels","troops","units","siege_machines","siegeMachines"],
-  heroes:["heroLevels","heroes"],pets:["petLevels","pets"],
-  equipment:["equipmentLevels","heroEquipment","hero_equipment","equipment"]
- };
- const keys=aliases[category]||[category],wantedNames=[item?.name,item?.Name,mapping[id]].map(maxLevelNormalizeName).filter(Boolean);
- const found=[];
- keys.forEach(key=>{
-  const arr=account?.[key];if(!Array.isArray(arr))return;
-  arr.forEach(entry=>{
-   if(!entry)return;
-   if(entry.village&&entry.village!==(maxLevelVillage==="builder"?"builder":"main"))return;
-   const entryId=String(entry.id??entry.data??entry.dataId??entry.data_id??entry._id??"");
-   const entryName=maxLevelNormalizeName(entry.name??entry.Name??entry.displayName);
-   if((id&&entryId===id)||(entryName&&wantedNames.includes(entryName))){
-    const level=Number(entry.level??entry.lvl??entry.currentLevel??entry.current_level);
-    if(Number.isFinite(level)&&level>0)found.push(level);
-   }
-  });
- });
- if(!found.length)return {level:0,label:"-",percent:null};
- const level=Math.max(...found);
- return {level,label:"Lv. "+level,percent:Math.min(100,Math.round(level/item.max*100))};
+ const map=index.levels[category]||new Map(),key=village+":"+id,nameKey=village+":name:"+name;
+ const level=Math.max(map.get(key)||0,name?map.get(nameKey)||0:0);
+ return level>0?{level,label:"Lv. "+level,percent:Math.min(100,Math.round(level/item.max*100))}:{level:0,label:"-",percent:null};
 }
-
-function maxLevelSourceEntries(data,village){
+function maxLevelSourceEntries(data,village,hall){
+ let byHall=maxLevelEntriesCache.get(data);
+ if(!byHall){byHall={};maxLevelEntriesCache.set(data,byHall);}
+ const cacheKey=village+":"+hall;
+ if(byHall[cacheKey])return byHall[cacheKey];
  const out=[];
  MAXLEVEL_CATEGORIES.forEach(cat=>{
   cat.keys.forEach(key=>{
@@ -120,7 +116,7 @@ function maxLevelSourceEntries(data,village){
     if(!item||maxLevelIsBuilder(item)!==(village==="builder"))return;
     if(item.is_seasonal===true||item.isSeasonal===true||item.seasonal===true)return;
     const id=maxLevelGetId(item);if(!id)return;
-    const max=maxLevelAllowed(item,village==="builder"?Number(currentAccount()?.builderHallLevel)||1:Number(currentAccount()?.mainHallLevel)||1);
+    const max=maxLevelAllowed(item,village==="builder"?hall);
     if(max<=1)return;
     let category=cat.label;
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
@@ -130,8 +126,9 @@ function maxLevelSourceEntries(data,village){
   });
  });
  const seen=new Set();
- return out.filter(x=>{const k=x.category+":"+x.id;if(seen.has(k))return false;seen.add(k);return true;})
+ const result=out.filter(x=>{const k=x.category+":"+x.id;if(seen.has(k))return false;seen.add(k);return true;})
   .sort((a,b)=>MAXLEVEL_CATEGORIES.findIndex(c=>c.label===a.category)-MAXLEVEL_CATEGORIES.findIndex(c=>c.label===b.category)||a.name.localeCompare(b.name,"ko"));
+ byHall[cacheKey]=result;return result;
 }
 async function loadMaxLevelData(force=false){
  const list=document.getElementById("maxLevelList");
@@ -172,7 +169,7 @@ function renderMaxLevels(account){
  document.getElementById("maxLevelHall").textContent=hall?(maxLevelVillage==="builder"?"BH":"TH")+hall:"-";
  if(!hall){list.innerHTML='<div class="maxlevel-empty">계정 JSON에서 '+(maxLevelVillage==="builder"?"장인회관":"마을회관")+' 레벨을 확인할 수 없습니다.</div>';document.getElementById("maxLevelKinds").textContent="0";return;}
  if(!maxLevelStaticData){list.innerHTML='<div class="maxlevel-empty">게임 데이터 연결을 기다리는 중입니다.</div>';loadMaxLevelData();return;}
- const entries=maxLevelSourceEntries(maxLevelStaticData,maxLevelVillage);
+ const entries=maxLevelSourceEntries(maxLevelStaticData,maxLevelVillage,hall);
  const q=(document.getElementById("maxLevelSearch")?.value||"").trim().toLowerCase();
  const categories=[...new Set(entries.map(x=>x.category))];
  const filters=document.getElementById("maxLevelFilters");filters.innerHTML="";
