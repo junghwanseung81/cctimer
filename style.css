@@ -446,3 +446,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 
 /* 만렙표: JSON 건물 정보에 없는 건물·방어시설·함정 */
 .maxlevel-name-title.maxlevel-missing-in-json{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}
+
+
+/* 만렙표: JSON 레벨이 해당 홀 최대 레벨에 도달한 항목 */
+.maxlevel-name-title.maxlevel-is-max{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e66b65;color:#e18a84;}
