@@ -122,7 +122,13 @@ function buildingAssetSlug(value){
   "battle_copter":"battle_copter",
   "b_o_t_o_s_shack":"botos_shack",
   "botos_shack":"botos_shack",
-  "b_o_t_o_shack":"botos_shack"
+  "b_o_t_o_shack":"botos_shack",
+  "bobs_hut":"bob's_hut",
+  "builders_hut":"builder's_hut",
+  "ottos_outpost":"otto's_outpost",
+  "multi_archer_tower":"multi-archer_tower",
+  "multi_gear_tower":"multi-gear_tower",
+  "x_bow":"x-bow"
  };
  return aliases[key]||key;
 }
@@ -146,7 +152,7 @@ if(!raw||String(item.name||"").startsWith("미등록 ID"))return[];
 const level=Math.max(1,Number(item.level)||1);
 const baseSlug=buildingAssetSlug(raw);
 const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
-const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
+const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}},addLocal=x=>{const url="assets/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
 const category=String(item.category||"");
 if(category==="heroes"||category==="heroes2"){
  const heroSlug=HERO_ASSET_SLUGS[String(item.id||"")]||slug(raw);
@@ -163,10 +169,14 @@ if(category==="equipment"){
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
 names.forEach(name=>{
 if(category==="buildings"||category==="buildings2"){
+// 저장소 assets의 로컬 아이콘을 우선 사용하고, 없으면 ClashKing 원본을 대체 경로로 시도합니다.
+addLocal("buildings/"+village+"/"+name+"/level_1.webp");
 add("buildings/"+village+"/"+name+"/level_"+level+".webp");
 if(level!==1)add("buildings/"+village+"/"+name+"/level_1.webp");
 add("buildings/"+village+"/"+name+"/icon.webp");
 }else if(category==="traps"||category==="traps2"){
+// 함정도 저장소 assets의 로컬 아이콘을 먼저 사용합니다.
+addLocal("traps/"+village+"/"+name+"/level_1.webp");
 add("traps/"+village+"/"+name+"/level_"+level+".webp");
 if(level!==1)add("traps/"+village+"/"+name+"/level_1.webp");
 add("traps/"+village+"/"+name+"/icon.webp");
