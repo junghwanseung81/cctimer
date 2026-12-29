@@ -127,6 +127,12 @@ function buildingAssetSlug(value){
  return aliases[key]||key;
 }
 // 저장소 내부 assets/pets 아이콘 경로에 사용하는 펫 ID별 파일명입니다.
+// 영웅 ID별 ClashKing 에셋 폴더명. 본마을 6종과 장인기지 2종을 명시적으로 연결.
+const HERO_ASSET_SLUGS={
+ "28000000":"barbarian_king","28000001":"archer_queen","28000002":"grand_warden",
+ "28000003":"battle_machine","28000004":"royal_champion","28000005":"battle_copter",
+ "28000006":"minion_prince","28000007":"dragon_duke"
+};
 const PET_ASSET_SLUGS={
  "73000000":"lassi","73000001":"mighty_yak","73000002":"electro_owl","73000003":"unicorn",
  "73000004":"phoenix","73000007":"poison_lizard","73000008":"diggy","73000009":"frosty",
@@ -142,6 +148,10 @@ const baseSlug=buildingAssetSlug(raw);
 const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
 const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
 const category=String(item.category||"");
+if(category==="heroes"||category==="heroes2"){
+ const heroSlug=HERO_ASSET_SLUGS[String(item.id||"")]||slug(raw);
+ return heroSlug?["assets/heroes/"+heroSlug+"/icon.webp",ASSET+"/heroes/"+heroSlug+"/icon.webp"]:[];
+}
 if(category==="pets"){
  const petSlug=PET_ASSET_SLUGS[String(item.id||"")];
  return petSlug?["assets/pets/"+petSlug+"/icon.webp"]:[];
