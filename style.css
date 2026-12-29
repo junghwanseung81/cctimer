@@ -410,3 +410,23 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .maxlevel-table .maxlevel-id{font-size:10px;color:#9eacc0}
 .maxlevel-empty{text-align:center;color:#9ba9bb;padding:22px 10px;font-size:13px;background:#202a3b;border-radius:9px;margin-top:10px}
 @media(max-width:520px){.maxlevel-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.maxlevel-table th,.maxlevel-table td{padding:8px 7px}}
+
+
+/* 만렙표: 아이콘 + 이름 + ID를 한 덩어리로 배치 */
+.maxlevel-table{min-width:270px}
+.maxlevel-table th:first-child{width:78%}
+.maxlevel-table .maxlevel-name-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.maxlevel-table .maxlevel-icon.iconbox{width:38px;height:38px;min-width:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;background:#1b293b;border:1px solid #465873;border-radius:7px;overflow:hidden}
+.maxlevel-table .maxlevel-icon img{width:100%;height:100%;object-fit:contain;padding:2px}
+.maxlevel-table .maxlevel-icon .icon-fallback{font-size:22px}
+.maxlevel-name-details{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
+.maxlevel-name-title{font-size:12px;font-weight:700;color:#f2f5fa}
+.maxlevel-table .maxlevel-id{font-size:9px;color:#9eacc0;white-space:nowrap}
+.maxlevel-table td:last-child{width:75px}
+@media(max-width:520px){
+ .maxlevel-table .maxlevel-icon.iconbox{width:32px;height:32px;min-width:32px;flex-basis:32px}
+ .maxlevel-table .maxlevel-name-cell{gap:7px}
+ .maxlevel-name-details{gap:5px}
+ .maxlevel-name-title{font-size:11px}
+ .maxlevel-table .maxlevel-id{font-size:8px}
+}
