@@ -116,7 +116,7 @@ function maxLevelSourceEntries(data,village,hall){
     if(!item||maxLevelIsBuilder(item)!==(village==="builder"))return;
     if(item.is_seasonal===true||item.isSeasonal===true||item.seasonal===true)return;
     const id=maxLevelGetId(item);if(!id)return;
-    const max=maxLevelAllowed(item,village==="builder"?hall);
+    const max=maxLevelAllowed(item,hall);
     if(max<=1)return;
     let category=cat.label;
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
