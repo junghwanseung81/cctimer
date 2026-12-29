@@ -126,6 +126,12 @@ function buildingAssetSlug(value){
  };
  return aliases[key]||key;
 }
+// 저장소 내부 assets/pets 아이콘 경로에 사용하는 펫 ID별 파일명입니다.
+const PET_ASSET_SLUGS={
+ "73000000":"lassi","73000001":"mighty_yak","73000002":"electro_owl","73000003":"unicorn",
+ "73000004":"phoenix","73000007":"poison_lizard","73000008":"diggy","73000009":"frosty",
+ "73000010":"spirit_fox","73000011":"angry_jelly","73000016":"sneezy","73000017":"greedy_raven"
+};
 // 항목 종류와 레벨에 맞는 이미지 경로 후보를 우선순위대로 생성합니다.
 function imageCandidates(item){
 const mapped=assetMapping[String(item.id||"")]||buildingMetaMapping[String(item.id||"")]?.name||"";
@@ -136,6 +142,10 @@ const baseSlug=buildingAssetSlug(raw);
 const names=[...new Set([baseSlug,slug(raw),slug(raw).replace(/_/g,"-"),slug(raw).replace(/-/g,"_")])].filter(Boolean);
 const p=[],seen=new Set(),add=x=>{const url=ASSET+"/"+x;if(!seen.has(url)){seen.add(url);p.push(url);}};
 const category=String(item.category||"");
+if(category==="pets"){
+ const petSlug=PET_ASSET_SLUGS[String(item.id||"")];
+ return petSlug?["assets/pets/"+petSlug+"/icon.webp"]:[];
+}
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
 names.forEach(name=>{
 if(category==="buildings"||category==="buildings2"){
