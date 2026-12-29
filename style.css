@@ -441,3 +441,7 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
 .maxlevel-progress-bar{display:block;height:5px;width:54px;margin:5px auto 0;background:#172333;border-radius:8px;overflow:hidden}
 .maxlevel-progress-bar i{display:block;height:100%;background:#55ce91;border-radius:8px}
 @media(max-width:520px){.maxlevel-table{min-width:390px}.maxlevel-table th,.maxlevel-table td{padding:8px 6px}.maxlevel-progress{min-width:62px}.maxlevel-progress-bar{width:42px}}
+
+
+/* JSON 건물 목록: 만렙표에 등록되지 않은 항목 */
+.building-card-name.building-maxlevel-missing{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ff8b83;color:#ffaaa3;}
