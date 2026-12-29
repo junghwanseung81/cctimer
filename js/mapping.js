@@ -1,15 +1,4 @@
-/*
- * mapping.js — ID 매핑 및 이미지 연결
- *
- * 주요 역할
- * 1. 외부 JSON의 숫자 ID를 한국어 이름·영문 에셋 이름으로 변환
- * 2. ClashKing 정적 데이터에서 건물/함정 분류와 업그레이드 비용 수집
- * 3. 계정에 저장된 항목의 이름·분류 정보를 최신 매핑으로 갱신
- * 4. 건물·유닛·영웅·장비 이미지 후보 주소를 만들고 대체 이미지 처리
- *
- * 참고: 이 파일은 data.js의 매핑 변수와 다른 화면 렌더링 함수들을 사용합니다.
- * 기능 동작은 변경하지 않고 설명 주석만 추가합니다.
- */
+/* ID 매핑과 저장소 아이콘 연결을 관리합니다. */
 
 // 재귀적으로 매핑 원본을 순회해 ID별 표시 이름, 영문 이름, 건물 메타정보를 구성합니다.
 function collectMappings(obj){
@@ -37,7 +26,7 @@ function collectMappings(obj){
   if(value&&typeof value==="object")collectMappings(value);
  });
 }
-// ClashKing 정적 데이터를 불러와 건물/함정 정보와 레벨별 업그레이드 비용을 저장합니다.
+// 건물·함정 정보와 업그레이드 비용을 구성합니다.
 async function loadBuildingStaticData(){
  try{
   const r=await fetch(STATIC_DATA_URL,{cache:"no-store"});
@@ -46,7 +35,7 @@ async function loadBuildingStaticData(){
   buildingMetaMapping={...buildingMetaMapping};
   const add=(arr,kind)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{const id=item?._id??item?.dataId??item?.id;if(id===undefined)return;buildingMetaMapping[String(id)]={...(buildingMetaMapping[String(id)]||{}),...item,_sourceKind:kind};if(item.name&&!mapping[String(id)])mapping[String(id)]=item.name;if(item.name&&!assetMapping[String(id)])assetMapping[String(id)]=item.name;});};
   add(data.buildings,"building");add(data.traps,"trap");
-  // ClashKing static_data의 각 레벨 build_cost/build_time을 업그레이드 비용표로 자동 변환
+  // 각 레벨의 건설 비용과 시간을 업그레이드 비용표로 변환
   const costRows=[];
   const addCosts=(arr)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{
    const id=String(item?._id??item?.dataId??item?.id??"");
@@ -74,7 +63,7 @@ async function loadBuildingStaticData(){
   accounts.forEach(a=>(a.buildingItems||[]).forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||"";x.staticType=meta.type||"";x.staticVillage=meta.village||"";}));
  }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";}
 }
-// 외부 매핑 JSON을 불러오고 계정 데이터의 이름을 갱신한 뒤 화면을 다시 그립니다.
+// 매핑 정보를 불러오고 계정 데이터의 이름을 갱신한 뒤 화면을 다시 그립니다.
 async function loadMapping(){
  const status=document.getElementById("mappingStatus");
  try{
@@ -111,10 +100,10 @@ function slug(name){return String(name).toLowerCase().replace(/[.?!]/g,"").repla
 function equipmentInfo(id){return EQUIPMENT_INFO[String(id)]||{en:"Unknown Equipment",ko:"미확인 장비",hero:"unknown",heroName:"미확인"}}
 // 장비 ID를 화면에 표시할 번호로 변환하고 예외 번호를 보정합니다.
 function equipmentNumber(id){let n=Number(String(id).replace("900000",""));if(!Number.isFinite(n))return"-";if(n===4)n=52;else if(n===52)n=4;return n+1}
-// 건물 이름을 에셋 폴더명으로 바꾸고 ClashKing 폴더명 별칭을 적용합니다.
+// 건물 이름을 저장소 에셋 폴더명으로 정규화하고 별칭을 적용합니다.
 function buildingAssetSlug(value){
  const key=String(value||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
- // ClashKing의 실제 폴더명은 표시 이름과 다를 수 있어 별칭만 정규화한다.
+ // 표시 이름과 폴더명이 다른 항목에 별칭을 적용합니다.
  const aliases={
   "battle_machine_altar":"battle_machine",
   "battle_machine":"battle_machine",
@@ -133,7 +122,7 @@ function buildingAssetSlug(value){
  return aliases[key]||key;
 }
 // 저장소 내부 assets/pets 아이콘 경로에 사용하는 펫 ID별 파일명입니다.
-// 영웅 ID별 ClashKing 에셋 폴더명. 본마을 6종과 장인기지 2종을 명시적으로 연결.
+// 영웅 ID별 저장소 에셋 폴더명을 연결합니다.
 const HERO_ASSET_SLUGS={
  "28000000":"barbarian_king","28000001":"archer_queen","28000002":"grand_warden",
  "28000003":"battle_machine","28000004":"royal_champion","28000005":"battle_copter",
@@ -160,7 +149,7 @@ if(category==="pets"){
  const petSlug=PET_ASSET_SLUGS[String(item.id||"")];
  return petSlug?["assets/pets/"+petSlug+"/icon.webp"]:[];
 }
-if(category==="equipment")return ["assets/equipment/icon.webp"];
+if(category==="equipment"){const info=EQUIPMENT_INFO[String(item.id)];const equipmentSlug=info?slug(info.en):"";return equipmentSlug?["assets/equipment/"+equipmentSlug+"/icon.webp"]:[];}
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
 const candidates=[];
 names.forEach(name=>{

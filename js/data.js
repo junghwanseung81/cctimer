@@ -1,15 +1,7 @@
-/*
- * 앱 전체에서 사용하는 공통 데이터와 상태를 정의합니다.
- * - 저장소 키와 외부 데이터 주소
- * - 계정 및 화면 선택 상태
- * - 카테고리·마을 구분 정보
- * - 영웅 장비 이름, 영웅 연결 정보, 아이콘 주소와 필터 순서
- * 다른 기능 파일에서 이 값들을 참조하므로 데이터 정의만 담당합니다.
- */
+/* 앱 전체에서 사용하는 공통 데이터와 상태를 정의합니다. */
 "use strict";
 const STORAGE_KEY="COC_MULTI_TIMER_V1";
 const GIST_ID="a8449943df45100c5f1e1359cd9ec67a";
-const ASSET="https://assets.clashk.ing";
 const STATIC_DATA_URL="https://raw.githubusercontent.com/ClashKingInc/clashy.py/main/coc/static/static_data.json";
 let accounts=[];
 let selectedAccount=0;
@@ -79,53 +71,6 @@ const EQUIPMENT_INFO={
  "90000060":{en:"Revenge Deck",ko:"복수덱",hero:"dragon_duke",heroName:"드래곤 듀크"},
  "90000061":{en:"Portal Pendant",ko:"포털 펜던트",hero:"minion_prince",heroName:"미니언 프린스"},
  "90000063":{en:"Blizzard Axe",ko:"블리자드 도끼",hero:"barbarian_king",heroName:"바바리안 킹"}
-};
-// 장비 ID별 아이콘 이미지 주소입니다. 등록되지 않은 장비는 기본 이미지 처리 로직을 사용합니다.
-const EQUIPMENT_ICON_URLS={
- "90000000":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-barbarian-puppet-8.webp",
- "90000001":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-rage-vial-8.webp",
- "90000008":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-earthquake-boots-8.webp",
- "90000011":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-vampstache-8.webp",
- "90000010":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-giant-gauntlet-8.webp",
- "90000014":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-spiky-ball-8.webp",
- "90000032":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-snake-bracelet-8.webp",
- "90000051":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-stick-horse-8.webp",
- "90000063":"https://cocwarbase.com/wp-content/uploads/2026/12/barbarian-king-blizzard-axe-9.webp",
- "90000002":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-archer-puppet-5.webp",
- "90000003":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-invisibility-vial-5.webp",
- "90000017":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-giant-arrow-5.webp",
- "90000020":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-healer-puppet-5.webp",
- "90000015":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-frozen-arrow-5.webp",
- "90000039":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-magic-mirror-5.webp",
- "90000048":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-action-figure-5.webp",
- "90000016":"https://cocwarbase.com/wp-content/uploads/2026/12/archer-queen-monolith-arrow-5.webp",
- "90000042":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-henchmen-puppet-3.webp",
- "90000043":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-dark-orb-3.webp",
- "90000044":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-metal-pants-3.webp",
- "90000047":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-noble-iron-3.webp",
- "90000035":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-dark-crown-3.webp",
- "90000049":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-meteor-staff-3.webp",
- "90000061":"https://cocwarbase.com/wp-content/uploads/2026/12/minion-prince-portal-pendant-icon-3.webp",
- "90000052":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-eternal-tome-2.webp",
- "90000005":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-life-gem-2.webp",
- "90000024":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-rage-gem-2.webp",
- "90000034":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-healing-tome-2.webp",
- "90000022":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-fireball-2.webp",
- "90000041":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-lavaloon-puppet-2.webp",
- "90000019":"https://cocwarbase.com/wp-content/uploads/2026/12/grand-warden-heroic-torch-2.webp",
- "90000007":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-royal-gem-1.webp",
- "90000006":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-seeking-shield-1.webp",
- "90000009":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-hog-rider-puppet-1.webp",
- "90000012":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-haste-vial-1.webp",
- "90000013":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-rocket-spear-1.webp",
- "90000040":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-electro-boots-1.webp",
- "90000050":"https://cocwarbase.com/wp-content/uploads/2026/12/royal-champion-frost-flake-1.webp",
- "90000004":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-fire-heart-2.webp",
- "90000057":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-flame-blower-2.webp",
- "90000056":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-stun-blaster-2.webp",
- "90000059":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-electro-fangs-2.webp",
- "90000053":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-rocket-backpack-2.webp",
- "90000060":"https://cocwarbase.com/wp-content/uploads/2026/12/dragon-duke-revenge-card-2.webp"
 };
 // 장비 목록 등에서 사용할 영웅별 필터 선택 항목입니다.
 const HERO_FILTERS=[

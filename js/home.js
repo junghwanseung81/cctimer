@@ -6,7 +6,7 @@ function renderHomeAccounts(){
   const card=document.createElement("div");card.className="home-account-card";
   const imageWrap=document.createElement("div");imageWrap.className="home-account-icon";
   const img=document.createElement("img");img.alt="마을회관 "+account.mainHallLevel+"레벨";img.loading="lazy";
-  img.src=ASSET+"/buildings/home-village/town_hall/level_"+Number(account.mainHallLevel)+".webp";
+  img.src="assets/buildings/home-village/town_hall/level_1.webp";
   const fallback=document.createElement("span");fallback.className="home-account-fallback";fallback.textContent="🏰";
   img.onerror=()=>{img.remove();imageWrap.appendChild(fallback);};imageWrap.appendChild(img);
   const info=document.createElement("div");info.className="home-account-info";

@@ -1,4 +1,4 @@
-/* 회관 레벨별 최대 레벨표 — ClashKing static_data.json 기반 */
+/* 회관 레벨별 최대 레벨표 */
 const MAXLEVEL_DATA_URL=STATIC_DATA_URL;
 const MAXLEVEL_CATEGORIES=[
  {key:"buildings",label:"건물",keys:["buildings"]},
@@ -126,7 +126,7 @@ function maxLevelSourceEntries(data,village,hall){
     let category=cat.label;
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
     const name=mapping[id]||item.name||item.Name||("ID "+id);
-    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",iconUrl:override?.iconUrl||"",key:cat.key,iconCategory:cat.key==="troops"?"units":cat.key,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
+    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",key:cat.key,iconCategory:cat.key==="troops"?"units":cat.key,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
    });
   });
  });
@@ -242,12 +242,7 @@ function renderMaxLevels(account){
 }
 
 
-/*
- * 최대 레벨 외부 기준 데이터 우선순위:
- * 1) COC.tools의 해당 TH/BH 페이지에 표시된 Max lvl 및 아이콘
- * 2) COC.tools에서 찾지 못한 항목만 Goblins Farm의 공개 JSON으로 보완
- * ClashKing static_data는 JSON ID와 이름을 연결하는 카탈로그로만 사용합니다.
- */
+/* 최대 레벨 보완 데이터를 구성합니다. */
 const MAXLEVEL_GOBLINS_BASE="https://raw.githubusercontent.com/GoblinsFarm/clash-of-clans-data/main/data/";
 const maxLevelExternalByHall=new Map();
 const maxLevelExternalLoading=new Map();
@@ -287,9 +282,7 @@ function maxLevelParseCocTools(html,data,village){
     if(key.length>bestLength&&key.length>=3&&normalizedRow.includes(key)){match=candidate;bestLength=key.length;}
    });
    if(!match)return;
-   const image=row.querySelector("img");
-   const iconUrl=image?(image.currentSrc||image.src||image.getAttribute("src")||""):"";
-   overrides.set(match.id,{max,iconUrl,source:"COC.tools"});
+   overrides.set(match.id,{max,source:"COC.tools"});
   });
  });
  return overrides;
@@ -319,7 +312,7 @@ async function maxLevelFetchGoblinsFallback(data,village,hall,overrides){
     });
    });
    if(cap>0){
-    overrides.set(match.id,{max:cap,iconUrl:"",source:"Goblins Farm"});
+    overrides.set(match.id,{max:cap,source:"Goblins Farm"});
     added++;
    }
   });
