@@ -430,3 +430,14 @@ input{background:#111827;color:white;border:1px solid #65748b;border-radius:6px;
  .maxlevel-name-title{font-size:11px}
  .maxlevel-table .maxlevel-id{font-size:8px}
 }
+
+/* 만렙표: 내 레벨 / 최대 레벨 / 진행률 */
+.maxlevel-table{min-width:430px;table-layout:auto}
+.maxlevel-table th:first-child{width:auto}
+.maxlevel-table th:not(:first-child),.maxlevel-table td:not(:first-child){text-align:center;white-space:nowrap}
+.maxlevel-table .maxlevel-current{color:#dce8f8;font-weight:700}
+.maxlevel-table .maxlevel-max{color:#ffd36a;font-weight:800}
+.maxlevel-table .maxlevel-progress{min-width:76px;color:#8ee0b1;font-weight:800}
+.maxlevel-progress-bar{display:block;height:5px;width:54px;margin:5px auto 0;background:#172333;border-radius:8px;overflow:hidden}
+.maxlevel-progress-bar i{display:block;height:100%;background:#55ce91;border-radius:8px}
+@media(max-width:520px){.maxlevel-table{min-width:390px}.maxlevel-table th,.maxlevel-table td{padding:8px 6px}.maxlevel-progress{min-width:62px}.maxlevel-progress-bar{width:42px}}
