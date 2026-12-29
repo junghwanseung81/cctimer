@@ -42,6 +42,37 @@ function extractSuperTroopActiveIds(json){
  visit(json);
  return [...active];
 }
+function resolveImportAccount(json){
+ const tag=String(json.tag||"").trim().toUpperCase();
+ const playerName=String(json.name??json.playerName??json.player?.name??json.player?.playerName??"").trim();
+ if(!tag){
+  if(playerName){
+   const namedIndex=accounts.findIndex(a=>String(a.name||"").trim()===playerName);
+   if(namedIndex>=0){selectedAccount=namedIndex;return accounts[namedIndex];}
+  }
+  return currentAccount();
+ }
+ let index=accounts.findIndex(a=>String(a.tag||"").trim().toUpperCase()===tag);
+ if(index<0){
+  const mappedName=String(playerNames[tag]||"").trim();
+  if(mappedName){
+   index=accounts.findIndex(a=>String(a.name||"").trim()===mappedName&&(!a.tag||String(a.tag).trim().toUpperCase()===tag));
+   if(index<0)index=accounts.findIndex(a=>!a.tag&&/^\\d+번 계정$/.test(String(a.name||"")));
+   if(index>=0)accounts[index].name=mappedName;
+  }else if(playerName){
+   index=accounts.findIndex(a=>String(a.name||"").trim()===playerName&&!a.tag);
+  }
+ }
+ if(index<0){
+  const account=newAccount(accounts.length+1);
+  account.name=playerName||("새 계정 "+tag);
+  accounts.push(account);
+  index=accounts.length-1;
+ }
+ selectedAccount=index;
+ accounts[index].tag=tag;
+ return accounts[index];
+}
 function importJSON(){
  try{
   const raw=document.getElementById("jsonInput").value.trim();if(!raw)return alert("JSON을 입력하세요.");const json=parseImportedJSON(raw);if(!json||typeof json!=="object"||Array.isArray(json))return alert("계정 JSON 객체 형식이 아닙니다.");if(json.timestamp===undefined)return alert("JSON timestamp가 없습니다.");
@@ -59,7 +90,7 @@ function importJSON(){
     troopLevels.push({id:String(item.data),name:getName(item.data),category,level,village:villageOf[category]||"main"});
    });
   });
-  const a=currentAccount();a.upgrades=result;a.heroLevels=heroLevels;a.equipmentLevels=equipmentLevels;a.spellLevels=spellLevels;a.petLevels=petLevels;a.buildingItems=buildingItems;a.troopLevels=troopLevels;a.superTroopActiveIds=superTroopActiveIds;
+  const a=resolveImportAccount(json);a.upgrades=result;a.heroLevels=heroLevels;a.equipmentLevels=equipmentLevels;a.spellLevels=spellLevels;a.petLevels=petLevels;a.buildingItems=buildingItems;a.troopLevels=troopLevels;a.superTroopActiveIds=superTroopActiveIds;
   // Use the in-game player name when the account still has its generated default label.
   const playerName=String(json.name??json.playerName??json.player?.name??json.player?.playerName??"").trim();
   if(playerName && /^\d+번 계정$/.test(String(a.name||""))) a.name=playerName;
