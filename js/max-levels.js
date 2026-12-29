@@ -131,6 +131,7 @@ async function loadMaxLevelData(force=false){
    const data=await response.json();
    maxLevelStaticData=data;
    if(list&&currentAccount())renderMaxLevels(currentAccount());
+   if(typeof renderBuildings==="function"&&currentAccount())renderBuildings(currentAccount());
    return true;
   }catch(error){
    if(list)list.innerHTML='<div class="maxlevel-empty">만렙 데이터 연결 실패: '+String(error.message||error)+'<br>잠시 후 데이터 갱신을 눌러주세요.</div>';
