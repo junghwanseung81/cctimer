@@ -204,7 +204,7 @@ function renderMaxLevels(account){
   });
   const section=document.createElement("section");section.className="maxlevel-group";
   const knownCount=items.filter(x=>maxLevelCurrentInfo(account,x,x.sourceCategory).level>0).length;
-  const groupStateKey=maxLevelVillage+":"+category;
+  const groupStateKey=maxLevelVillage+":"+(maxLevelFilter==="all"?"all":"single")+":"+category;
   const heading=document.createElement("button");heading.type="button";heading.className="maxlevel-group-title";
   heading.setAttribute("aria-controls","maxlevel-table-"+groupStateKey.replace(/[^a-z0-9_-]/gi,"-"));
   const headingLabel=document.createElement("span");headingLabel.textContent=category+" · "+items.length+"개 (내 레벨 확인 "+knownCount+"개)";
