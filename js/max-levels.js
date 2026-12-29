@@ -14,7 +14,8 @@ let maxLevelStaticData=null;
 let maxLevelLoading=null;
 let maxLevelVillage="main";
 let maxLevelFilter="all";
-function maxLevelGetId(item){return String(item?.dataId??item?.data_id??item?.data??item?.id??item?._id??"");}\nfunction maxLevelSuperTroopActive(account,item){const ids=(account?.superTroopActiveIds||[]).map(String);const original=item?.super_troop?.original_id??item?.superTroop?.originalId??item?.original_id;return ids.includes(String(maxLevelGetId(item)))||(original!==undefined&&ids.includes(String(original)));}
+function maxLevelGetId(item){return String(item?.dataId??item?.data_id??item?.data??item?.id??item?._id??"");}
+function maxLevelSuperTroopActive(account,item){const ids=(account?.superTroopActiveIds||[]).map(String);const original=item?.super_troop?.original_id??item?.superTroop?.originalId??item?.original_id;return ids.includes(String(maxLevelGetId(item)))||(original!==undefined&&ids.includes(String(original)));}
 function maxLevelGetHall(item){return Number(item?.required_townhall??item?.requiredTownHall??item?.required_town_hall??item?.townhall_level??item?.townHallLevel??0);}
 function maxLevelIsBuilder(item){
  const v=String(item?.village??item?.village_type??item?.villageType??"").toLowerCase();
