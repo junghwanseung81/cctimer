@@ -2,13 +2,14 @@ function renderHomeAccounts(){
  const root=document.getElementById("homeAccountCards");
  if(!root)return;
  root.innerHTML="";
- const imported=accounts.map((account,index)=>({account,index})).filter(x=>x.account.timestamp&&Number(x.account.mainHallLevel)>0);
- if(!imported.length){
-  root.innerHTML='<div class="home-account-empty">계정 JSON을 가져오면 각 계정의 마을회관 사진과 레벨이 여기에 표시됩니다.</div>';
+ const homeAccounts=accounts.map((account,index)=>({account,index}));
+ if(!homeAccounts.length){
+  root.innerHTML='<div class="home-account-empty">계정을 추가하면 여기에 표시됩니다.</div>';
   return;
  }
- imported.forEach(({account,index})=>{
-  const level=Math.max(1,Number(account.mainHallLevel)||1);
+ homeAccounts.forEach(({account,index})=>{
+  const hasHall=Number(account.mainHallLevel)>0;
+  const level=hasHall?Math.max(1,Number(account.mainHallLevel)):1;
   const card=document.createElement("div");
   card.className="home-account-card";
   card.setAttribute("role","button");
@@ -47,9 +48,9 @@ function renderHomeAccounts(){
   const name=document.createElement("strong");
   name.textContent=account.name||((index+1)+"번 계정");
   const levelText=document.createElement("span");
-  levelText.textContent="마을회관 "+level+"레벨";
+  levelText.textContent=hasHall?"마을회관 "+level+"레벨":"마을회관 정보 없음";
   const meta=document.createElement("small");
-  meta.textContent=account.tag||("계정 "+(index+1));
+  meta.textContent=account.tag||"플레이어 태그 미등록";
   info.append(name,levelText,meta);
   card.append(imageWrap,info);
   const openAccount=()=>{
