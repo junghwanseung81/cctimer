@@ -45,6 +45,7 @@ function switchMainView(view){
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  
  if(view==="home"){
+  renderHomeAccounts();
   const photo=document.querySelector(".home-stage-photo");
   if(photo){
    photo.loading="eager";
