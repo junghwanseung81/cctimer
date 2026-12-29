@@ -164,7 +164,7 @@ if(category==="pets"){
 }
 if(category==="equipment"){
  const equipmentSlug=slug(raw);
- return equipmentSlug?["assets/equipment/"+equipmentSlug+"/icon.webp"]:[];
+ return ["assets/equipment/icon.webp"];
 }
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
 names.forEach(name=>{
