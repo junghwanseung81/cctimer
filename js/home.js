@@ -9,9 +9,10 @@ function renderHomeAccounts(){
  }
  imported.forEach(({account,index})=>{
   const level=Math.max(1,Number(account.mainHallLevel)||1);
-  const card=document.createElement("button");
-  card.type="button";
+  const card=document.createElement("div");
   card.className="home-account-card";
+  card.setAttribute("role","button");
+  card.tabIndex=0;
   card.setAttribute("aria-label",(account.name||((index+1)+"번 계정"))+", 마을회관 "+level+"레벨");
   const imageWrap=document.createElement("div");
   imageWrap.className="home-account-icon";
@@ -51,13 +52,15 @@ function renderHomeAccounts(){
   meta.textContent=account.tag||("계정 "+(index+1));
   info.append(name,levelText,meta);
   card.append(imageWrap,info);
-  card.addEventListener("click",()=>{
+  const openAccount=()=>{
    selectedAccount=index;
    switchMainView("settings");
    renderAccounts();
    render();
    saveData();
-  });
+  };
+  card.addEventListener("click",openAccount);
+  card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openAccount();}});
   root.appendChild(card);
  });
 }
