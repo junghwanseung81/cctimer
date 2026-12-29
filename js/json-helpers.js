@@ -11,9 +11,11 @@ async function importClipboardJSON(){
   const parsed=parseImportedJSON(raw);
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||parsed.timestamp===undefined)throw new Error(fileName+"의 계정 JSON 형식이 올바르지 않습니다.");
   input.value=raw;
-  status.textContent=fileName+" 불러오기 완료 · "+(parsed.tag||"태그 없음")+" · 아래 '붙여넣은 JSON 추가'를 눌러 현재 계정에 적용하세요.";
+  // 입력창 표시 여부와 관계없이 현재 선택 계정으로 즉시 JSON을 적용합니다.
+  importJSON();
  }catch(e){
   status.textContent="저장소 JSON 자동 불러오기 실패: "+e.message;
+  alert("저장소 JSON 자동 가져오기 실패: "+e.message);
  }
 }
 function extractEquipment(json){
