@@ -146,6 +146,10 @@ if(category==="pets"){
  const petSlug=PET_ASSET_SLUGS[String(item.id||"")];
  return petSlug?["assets/pets/"+petSlug+"/icon.webp"]:[];
 }
+if(category==="equipment"){
+ const equipmentSlug=slug(raw);
+ return equipmentSlug?["assets/equipment/"+equipmentSlug+"/icon.webp"]:[];
+}
 const village=(category==="buildings2"||category==="traps2"||category==="units2"||category==="heroes2")?"builder-base":"home-village";
 names.forEach(name=>{
 if(category==="buildings"||category==="buildings2"){
