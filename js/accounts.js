@@ -6,10 +6,10 @@ function getAccountDisplayName(account){
 }
 async function loadPlayerNames(){
  try{
-  const response=await fetch("player_names.json?v=20261229-playernames1",{cache:"no-store"});
-  if(!response.ok)throw new Error("player_names.json을 불러오지 못했습니다.");
+  const response=await fetch("json/player_names.json?v=20261229-jsonfolder1",{cache:"no-store"});
+  if(!response.ok)throw new Error("json/player_names.json을 불러오지 못했습니다.");
   const data=await response.json();
-  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("player_names.json 형식이 올바르지 않습니다.");
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("json/player_names.json 형식이 올바르지 않습니다.");
   playerNames=Object.fromEntries(Object.entries(data).map(([tag,name])=>[String(tag).trim().toUpperCase(),String(name).trim()]).filter(([tag,name])=>tag&&name));
   renderAccounts();
   renderHomeAccounts();
