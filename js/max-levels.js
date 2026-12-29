@@ -14,7 +14,7 @@ let maxLevelStaticData=null;
 let maxLevelLoading=null;
 let maxLevelVillage="main";
 let maxLevelFilter="all";
-function maxLevelGetId(item){return String(item?._id??item?.dataId??item?.data_id??item?.id??"");}
+function maxLevelGetId(item){return String(item?._id??item?.dataId??item?.data_id??item?.data??item?.id??"");}
 function maxLevelGetHall(item){return Number(item?.required_townhall??item?.requiredTownHall??item?.required_town_hall??item?.townhall_level??item?.townHallLevel??0);}
 function maxLevelIsBuilder(item){
  const v=String(item?.village??item?.village_type??item?.villageType??"").toLowerCase();
@@ -39,11 +39,17 @@ function maxLevelAllowed(item,hall){
 function maxLevelNormalizeName(value){return String(value??"").toLowerCase().replace(/[^a-z0-9가-힣]/g,"");}
 function maxLevelCurrentInfo(account,item,category){
  const id=maxLevelGetId(item);
- // 건물·함정의 실제 레벨은 JSON을 가져올 때 buildingItems에 ID/레벨/마을별로 저장됩니다.
+ const wantedName=maxLevelNormalizeName(item?.name??item?.Name??mapping[id]??"");
+ // 건물·함정은 JSON의 data(ID)로 우선 대조하고, ID 표기가 다른 데이터는 이름으로도 대조합니다.
  if(category==="buildings"||category==="traps"){
   const village=maxLevelVillage;
-  const matches=(account?.buildingItems||[]).filter(x=>String(x.id)===id&&x.village===village&&
-   (category==="traps"?String(x.category||"").startsWith("traps"):String(x.category||"").startsWith("buildings")));
+  const matches=(account?.buildingItems||[]).filter(x=>{
+   const sameVillage=x.village===village;
+   const sameCategory=category==="traps"?String(x.category||"").startsWith("traps"):String(x.category||"").startsWith("buildings");
+   const sameId=String(x.id)===id;
+   const sameName=wantedName&&maxLevelNormalizeName(x.name)===wantedName;
+   return sameVillage&&sameCategory&&(sameId||sameName);
+  });
   if(!matches.length)return {level:0,label:"-",percent:null};
   const levels={};
   matches.forEach(x=>{
