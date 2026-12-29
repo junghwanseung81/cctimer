@@ -29,7 +29,7 @@ function extractSuperTroopActiveIds(json){
   const statusText=String(entry.status??entry.state??"").toLowerCase();
   const timer=Number(entry.timer??entry.remainingTime??entry.remaining_time??entry.duration??0);
   if(id!==undefined&&(status||statusText==="active"||statusText==="boosted"||(!hasFlag&&!["inactive","disabled","expired"].includes(statusText)&&timer>=0)))addId(id);
-  Object.entries(entry).forEach(([key,value])=>{if(/^\\d+$/.test(key)&&value!==false&&value!==0&&value!==null)addId(key);});
+  Object.entries(entry).forEach(([key,value])=>{if(/^\d+$/.test(key)&&value!==false&&value!==0&&value!==null)addId(key);});
  };
  const visit=node=>{
   if(!node||typeof node!=="object")return;
