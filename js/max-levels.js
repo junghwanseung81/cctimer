@@ -143,8 +143,8 @@ function maxLevelSourceEntries(data,village,hall){
     if(!item||maxLevelIsBuilder(item)!==(village==="builder"))return;
     if(item.is_seasonal===true||item.isSeasonal===true||item.seasonal===true)return;
     const id=maxLevelGetId(item);if(!id)return;
-    const external=maxLevelExternalByHall.get(maxLevelExternalKey(village,hall));
-    const override=external?.overrides?.get(id);
+    const local=maxLevelLocalByHall.get(maxLevelLocalKey(village,hall));
+    const override=local?.overrides?.get(id);
     const max=override?.max||maxLevelAllowed(item,hall);
     if(max<=1&&cat.key!=="spells")return;
     let category=cat.label;
@@ -198,7 +198,12 @@ function renderMaxLevels(account){
  document.getElementById("maxLevelHall").textContent=hall?(maxLevelVillage==="builder"?"BH":"TH")+hall:"-";
  if(!hall){list.innerHTML='<div class="maxlevel-empty">계정 JSON에서 '+(maxLevelVillage==="builder"?"장인회관":"마을회관")+' 레벨을 확인할 수 없습니다.</div>';document.getElementById("maxLevelKinds").textContent="0";return;}
  if(!maxLevelStaticData){list.innerHTML='<div class="maxlevel-empty">게임 데이터 연결을 기다리는 중입니다.</div>';loadMaxLevelData();return;}
- const externalKey=maxLevelExternalKey(maxLevelVillage,hall);
+ const localKey=maxLevelLocalKey(maxLevelVillage,hall);
+ if(!maxLevelLocalByHall.has(localKey)){
+  list.innerHTML='<div class="maxlevel-empty">저장소 게임 데이터를 불러오는 중...</div>';
+  maxLevelEnsureLocalOverrides(maxLevelStaticData,account,maxLevelVillage).then(()=>renderMaxLevels(account));
+  return;
+ }
  const entries=maxLevelSourceEntries(maxLevelStaticData,maxLevelVillage,hall);
  const q=(document.getElementById("maxLevelSearch")?.value||"").trim().toLowerCase();
  const categories=[...new Set(entries.map(x=>x.category))];
@@ -271,9 +276,9 @@ const MAXLEVEL_LOCAL_FILES={
  main:["buildings.json","traps.json","troops.json","spells.json","heroes.json","pets.json","equipment.json"],
  builder:["bb_buildings.json","bb_troops.json"]
 };
-const maxLevelExternalByHall=new Map();
-const maxLevelExternalLoading=new Map();
-function maxLevelExternalKey(village,hall){return (village==="builder"?"builder":"main")+":"+Number(hall);}
+const maxLevelLocalByHall=new Map();
+const maxLevelLocalLoading=new Map();
+function maxLevelLocalKey(village,hall){return (village==="builder"?"builder":"main")+":"+Number(hall);}
 function maxLevelCatalog(data,village){
  const out=[];
  MAXLEVEL_CATEGORIES.forEach(cat=>cat.keys.forEach(key=>{
@@ -286,12 +291,12 @@ function maxLevelCatalog(data,village){
  }));
  return out;
 }
-async function maxLevelEnsureExternalOverrides(data,account,village){
+async function maxLevelEnsureLocalOverrides(data,account,village){
  const hall=village==="builder"?Number(account?.builderHallLevel)||0:Number(account?.mainHallLevel)||0;
  if(!hall)return;
- const key=maxLevelExternalKey(village,hall);
- if(maxLevelExternalByHall.has(key))return;
- if(maxLevelExternalLoading.has(key))return maxLevelExternalLoading.get(key);
+ const key=maxLevelLocalKey(village,hall);
+ if(maxLevelLocalByHall.has(key))return;
+ if(maxLevelLocalLoading.has(key))return maxLevelLocalLoading.get(key);
  const task=(async()=>{
   const overrides=new Map();
   const catalog=maxLevelCatalog(data,village);
@@ -324,10 +329,10 @@ async function maxLevelEnsureExternalOverrides(data,account,village){
     }
    });
   });
-  maxLevelExternalByHall.set(key,{overrides,source:"저장소 JSON"});
+  maxLevelLocalByHall.set(key,{overrides,source:"저장소 JSON"});
  })().catch(error=>{
-  maxLevelExternalByHall.set(key,{overrides:new Map(),source:"기본 카탈로그"});
- }).finally(()=>maxLevelExternalLoading.delete(key));
- maxLevelExternalLoading.set(key,task);
+  maxLevelLocalByHall.set(key,{overrides:new Map(),source:"기본 카탈로그"});
+ }).finally(()=>maxLevelLocalLoading.delete(key));
+ maxLevelLocalLoading.set(key,task);
  return task;
 }
