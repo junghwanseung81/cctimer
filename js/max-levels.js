@@ -211,7 +211,7 @@ function renderMaxLevels(account){
  const allGuide=document.getElementById("maxLevelAllGuide");
  if(allGuide)allGuide.hidden=maxLevelFilter!=="all"||!filtered.length;
  document.getElementById("maxLevelKinds").textContent=filtered.length.toLocaleString("ko-KR");
- document.getElementById("maxLevelSource").textContent="게임 건물정보·JSON 연동";
+ document.getElementById("maxLevelSource").textContent="저장소 JSON";
  list.innerHTML="";
  if(!filtered.length){list.innerHTML='<div class="maxlevel-empty">표시할 항목이 없습니다. (최대 레벨 1인 항목은 제외됩니다.)</div>';return;}
  const groupOrder=["건물","함정","유닛","마법","기타"];
@@ -266,11 +266,13 @@ function renderMaxLevels(account){
 }
 
 
-/* 최대 레벨 보완 데이터를 구성합니다. */
-const MAXLEVEL_GOBLINS_BASE="https://raw.githubusercontent.com/GoblinsFarm/clash-of-clans-data/main/data/";
+/* 저장소에 보관된 최대 레벨 보완 데이터 */
+const MAXLEVEL_LOCAL_FILES={
+ main:["buildings.json","traps.json","troops.json","spells.json","heroes.json","pets.json","equipment.json"],
+ builder:["bb_buildings.json","bb_troops.json"]
+};
 const maxLevelExternalByHall=new Map();
 const maxLevelExternalLoading=new Map();
-
 function maxLevelExternalKey(village,hall){return (village==="builder"?"builder":"main")+":"+Number(hall);}
 function maxLevelCatalog(data,village){
  const out=[];
@@ -284,65 +286,6 @@ function maxLevelCatalog(data,village){
  }));
  return out;
 }
-function maxLevelParseCocTools(html,data,village){
- const doc=new DOMParser().parseFromString(html,"text/html");
- const catalog=maxLevelCatalog(data,village);
- const byName=new Map();
- catalog.forEach(x=>{const k=maxLevelNormalizeName(x.name);if(k&&!byName.has(k))byName.set(k,x);});
- const overrides=new Map();
- doc.querySelectorAll("table").forEach(table=>{
-  const headers=Array.from(table.querySelectorAll("thead th")).map(x=>x.textContent.trim().toLowerCase());
-  let maxIndex=headers.findIndex(x=>x.includes("max")&&(x.includes("lvl")||x.includes("level")));
-  if(maxIndex<0)return;
-  table.querySelectorAll("tbody tr").forEach(row=>{
-   const cells=Array.from(row.querySelectorAll("td"));if(!cells[maxIndex])return;
-   const maxMatch=cells[maxIndex].textContent.trim().match(/^\s*(\d+)/);if(!maxMatch)return;
-   const max=Number(maxMatch[1]);if(!Number.isFinite(max)||max<=0)return;
-   const rowText=cells.map(x=>x.textContent||"").join(" ");
-   const normalizedRow=maxLevelNormalizeName(rowText);
-   let match=null,bestLength=0;
-   catalog.forEach(candidate=>{
-    const key=maxLevelNormalizeName(candidate.name);
-    if(key.length>bestLength&&key.length>=3&&normalizedRow.includes(key)){match=candidate;bestLength=key.length;}
-   });
-   if(!match)return;
-   overrides.set(match.id,{max,source:"COC.tools"});
-  });
- });
- return overrides;
-}
-async function maxLevelFetchGoblinsFallback(data,village,hall,overrides){
- const files=village==="builder"
-  ?["bb_buildings.json","bb_troops.json"]
-  :["buildings.json","traps.json","troops.json","spells.json","heroes.json","pets.json","equipment.json"];
- const catalog=maxLevelCatalog(data,village);
- const byName=new Map();
- catalog.forEach(x=>{const k=maxLevelNormalizeName(x.name);if(k&&!byName.has(k))byName.set(k,x);});
- const results=await Promise.all(files.map(async file=>{
-  try{const response=await fetch(MAXLEVEL_GOBLINS_BASE+file,{cache:"no-store"});if(!response.ok)return null;return await response.json();}
-  catch(error){return null;}
- }));
- let added=0;
- results.filter(Boolean).forEach(dataset=>{
-  (dataset.entries||[]).forEach(entry=>{
-   const name=maxLevelNormalizeName(entry.name||entry.slug||"");
-   const match=byName.get(name);if(!match||overrides.has(match.id))return;
-   let cap=0;
-   (entry.tables||[]).forEach(table=>{
-    (table.records||[]).forEach(record=>{
-     const recordHall=Number(record.town_hall??record.builder_hall??record.builder_hall_level??record.hall??0);
-     const level=Number(record.level??record.lvl??0);
-     if(recordHall>0&&recordHall<=hall&&level>cap)cap=level;
-    });
-   });
-   if(cap>0){
-    overrides.set(match.id,{max:cap,source:"Goblins Farm"});
-    added++;
-   }
-  });
- });
- return added;
-}
 async function maxLevelEnsureExternalOverrides(data,account,village){
  const hall=village==="builder"?Number(account?.builderHallLevel)||0:Number(account?.mainHallLevel)||0;
  if(!hall)return;
@@ -351,21 +294,39 @@ async function maxLevelEnsureExternalOverrides(data,account,village){
  if(maxLevelExternalLoading.has(key))return maxLevelExternalLoading.get(key);
  const task=(async()=>{
   const overrides=new Map();
-  let cocCount=0,goblinsCount=0,cocError="";
-  const pageUrl="https://coc.tools/"+(village==="builder"?"bh":"th")+hall;
-  try{
-   const response=await fetch(pageUrl,{cache:"no-store"});
-   if(!response.ok)throw new Error("HTTP "+response.status);
-   const html=await response.text();
-   const parsed=maxLevelParseCocTools(html,data,village);
-   parsed.forEach((value,id)=>overrides.set(id,value));
-   cocCount=parsed.size;
-   if(!cocCount)throw new Error("COC.tools 페이지에서 Max lvl 표를 찾지 못했습니다.");
-  }catch(error){cocError=String(error.message||error);}
-  try{goblinsCount=await maxLevelFetchGoblinsFallback(data,village,hall,overrides);}
-  catch(error){goblinsCount=0;}
-  const source=cocCount&&goblinsCount?"COC.tools + Goblins Farm":cocCount?"COC.tools":goblinsCount?"Goblins Farm 보완":"기본 카탈로그";
-  maxLevelExternalByHall.set(key,{overrides,source,cocCount,goblinsCount,cocError});
+  const catalog=maxLevelCatalog(data,village);
+  const byName=new Map();
+  catalog.forEach(x=>{const name=maxLevelNormalizeName(x.name);if(name&&!byName.has(name))byName.set(name,x);});
+  const files=MAXLEVEL_LOCAL_FILES[village]||[];
+  const datasets=await Promise.all(files.map(async file=>{
+   try{
+    const response=await fetch("json/max-level-data/"+file,{cache:"default"});
+    if(!response.ok)return null;
+    return await response.json();
+   }catch(error){return null;}
+  }));
+  datasets.filter(Boolean).forEach(dataset=>{
+   (dataset.entries||[]).forEach(entry=>{
+    const normalized=maxLevelNormalizeName(entry.name||entry.slug||"");
+    const match=byName.get(normalized);
+    if(!match)return;
+    let cap=0;
+    (entry.tables||[]).forEach(table=>{
+     (table.records||[]).forEach(record=>{
+      const requiredHall=Number(record.town_hall??record.builder_hall??record.builder_hall_level??record.hall??0);
+      const level=Number(record.level??record.lvl??0);
+      if(requiredHall>0&&requiredHall<=hall&&level>cap)cap=level;
+     });
+    });
+    if(cap>0){
+     const previous=overrides.get(match.id);
+     if(!previous||cap>previous.max)overrides.set(match.id,{max:cap,source:"저장소 JSON"});
+    }
+   });
+  });
+  maxLevelExternalByHall.set(key,{overrides,source:"저장소 JSON"});
+ })().catch(error=>{
+  maxLevelExternalByHall.set(key,{overrides:new Map(),source:"기본 카탈로그"});
  }).finally(()=>maxLevelExternalLoading.delete(key));
  maxLevelExternalLoading.set(key,task);
  return task;
