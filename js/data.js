@@ -1,8 +1,7 @@
 /* 앱 전체에서 사용하는 공통 데이터와 상태를 정의합니다. */
 "use strict";
 const STORAGE_KEY="COC_MULTI_TIMER_V1";
-const GIST_ID="a8449943df45100c5f1e1359cd9ec67a";
-const STATIC_DATA_URL="https://raw.githubusercontent.com/ClashKingInc/clashy.py/main/coc/static/static_data.json";
+const STATIC_DATA_URL="json/static_data.json";
 let accounts=[];
 let selectedAccount=0;
 let currentVillage="main";
