@@ -174,7 +174,8 @@ function makeIcon(item){
 const box=document.createElement("div");box.className="iconbox";
 const fallback=document.createElement("span");fallback.className="icon-fallback";fallback.textContent=item.fallbackIcon||"⚔";
 const img=document.createElement("img");
-const candidates=imageCandidates(item);
+// 아이콘은 저장소 내부 assets 경로만 허용합니다. 외부 URL은 후보에서 제외합니다.
+const candidates=imageCandidates(item).filter(path=>path.startsWith("assets/")&&!/^https?:/i.test(path));
 let index=0,usingKarina=false;
 img.alt=item.alt||item.name||"Clash of Clans";img.loading="lazy";img.decoding="async";
 fallback.style.display="none";
