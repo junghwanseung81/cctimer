@@ -194,7 +194,7 @@ function renderMaxLevels(account){
  const hall=maxLevelVillage==="builder"?Number(account.builderHallLevel)||0:Number(account.mainHallLevel)||0;
  document.getElementById("maxLevelMainTab")?.classList.toggle("active",maxLevelVillage==="main");
  document.getElementById("maxLevelBuilderTab")?.classList.toggle("active",maxLevelVillage==="builder");
- document.getElementById("maxLevelAccountLabel").textContent=account.name+" · "+(maxLevelVillage==="builder"?"장인회관":"마을회관")+" "+(hall||"레벨 미확인")+" 기준";
+ document.getElementById("maxLevelAccountLabel").textContent=getAccountDisplayName(account)+" · "+(maxLevelVillage==="builder"?"장인회관":"마을회관")+" "+(hall||"레벨 미확인")+" 기준";
  document.getElementById("maxLevelHall").textContent=hall?(maxLevelVillage==="builder"?"BH":"TH")+hall:"-";
  if(!hall){list.innerHTML='<div class="maxlevel-empty">계정 JSON에서 '+(maxLevelVillage==="builder"?"장인회관":"마을회관")+' 레벨을 확인할 수 없습니다.</div>';document.getElementById("maxLevelKinds").textContent="0";return;}
  if(!maxLevelStaticData){list.innerHTML='<div class="maxlevel-empty">게임 데이터 연결을 기다리는 중입니다.</div>';loadMaxLevelData();return;}
