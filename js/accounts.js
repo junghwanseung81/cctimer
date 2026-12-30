@@ -13,6 +13,8 @@ async function loadPlayerNames(){
   playerNames=Object.fromEntries(Object.entries(data).map(([tag,name])=>[String(tag).trim().toUpperCase(),String(name).trim()]).filter(([tag,name])=>tag&&name));
   renderAccounts();
   renderHomeAccounts();
+  render();
+  renderUpgradePriority();
  }catch(error){
   console.warn("플레이어 이름표를 불러오지 못했습니다.",error);
  }
