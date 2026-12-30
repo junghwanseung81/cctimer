@@ -2,7 +2,7 @@ function renderEquipmentFilters(){
  const box=document.getElementById("equipmentHeroFilters");if(!box)return;box.innerHTML="";HERO_FILTERS.forEach(h=>{const b=document.createElement("button");b.type="button";b.textContent=(HERO_EMOJI[h.id]||"")+" "+h.label;b.classList.toggle("active",equipmentHeroFilter===h.id);b.addEventListener("click",()=>{equipmentHeroFilter=h.id;renderEquipment(currentAccount())});box.appendChild(b);});
 }
 function renderEquipment(account){
- const list=document.getElementById("equipmentList");if(!list||!account)return;renderEquipmentFilters();document.getElementById("equipmentAccountLabel").textContent=(account.name||"현재 계정")+" · 영웅 장비";
+ const list=document.getElementById("equipmentList");if(!list||!account)return;renderEquipmentFilters();document.getElementById("equipmentAccountLabel").textContent=getAccountDisplayName(account)+" · 영웅 장비";
  const data=Array.isArray(account.equipmentLevels)?account.equipmentLevels:[];const known=data.filter(x=>EQUIPMENT_INFO[String(x.id)]).length;document.getElementById("equipmentTotal").textContent=data.length;document.getElementById("equipmentKnown").textContent=known;document.getElementById("equipmentUnknown").textContent=data.length-known;
  const q=(document.getElementById("equipmentSearch")?.value||"").trim().toLowerCase();list.innerHTML="";
  if(!data.length){list.innerHTML='<div class="equipment-empty">이 계정에서 영웅 장비 데이터를 찾지 못했습니다.<br>JSON에 equipment 배열이 있는지 확인한 뒤 다시 가져와 주세요.</div>';return;}
