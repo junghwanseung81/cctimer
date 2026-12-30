@@ -1,4 +1,4 @@
-/* ID 매핑과 저장소 아이콘 연결을 관리합니다. */
+
 
 // ID별 표시 이름, 영문 이름, 건물 메타정보를 구성합니다.
 function collectMappings(obj){
@@ -26,16 +26,12 @@ function collectMappings(obj){
   if(value&&typeof value==="object")collectMappings(value);
  });
 }
-// 건물·함정 정보와 업그레이드 비용을 구성합니다.
-async function loadBuildingStaticData(){
+async function loadBuildingStaticData(data){
  try{
-  const r=await fetch(STATIC_DATA_URL,{cache:"no-store"});
-  if(!r.ok)throw new Error("ClashKing static data 연결 실패");
-  const data=await r.json();
+  if(!data||typeof data!=="object")throw new Error("게임 데이터가 없습니다.");
   buildingMetaMapping={...buildingMetaMapping};
   const add=(arr,kind)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{const id=item?._id??item?.dataId??item?.id;if(id===undefined)return;buildingMetaMapping[String(id)]={...(buildingMetaMapping[String(id)]||{}),...item,_sourceKind:kind};if(item.name&&!mapping[String(id)])mapping[String(id)]=item.name;if(item.name&&!assetMapping[String(id)])assetMapping[String(id)]=item.name;});};
   add(data.buildings,"building");add(data.traps,"trap");
-  // 각 레벨의 건설 비용과 시간을 업그레이드 비용표로 변환
   const costRows=[];
   const addCosts=(arr)=>{if(!Array.isArray(arr))return;arr.forEach(item=>{
    const id=String(item?._id??item?.dataId??item?.id??"");
@@ -48,33 +44,33 @@ async function loadBuildingStaticData(){
    item.levels.forEach(levelData=>{
     const level=Number(levelData?.level),cost=Number(levelData?.build_cost),timeSeconds=Number(levelData?.build_time);
     if(Number.isInteger(level)&&level>1&&Number.isFinite(cost)&&Number.isFinite(timeSeconds))
-     costRows.push({id,village,level,resource,cost,timeSeconds,name:item.name||"",source:"ClashKing static_data.json"});
+     costRows.push({id,village,level,resource,cost,timeSeconds,name:item.name||"",source:"저장소 게임 데이터"});
    });
   });};
   addCosts(data.buildings);addCosts(data.traps);
   if(costRows.length){
    cctPriorityCosts=cctNormalizeCosts({records:costRows});
-   cctPrioritySource="ClashKing static_data.json";
+   cctPrioritySource="저장소 게임 데이터";
    try{localStorage.setItem(CCT_PRIORITY_DB_KEY,JSON.stringify({records:costRows,source:cctPrioritySource}));}catch(e){}
-   cctSetCostStatus("자동 연결 완료 · ClashKing static_data.json · "+cctPriorityCosts.length.toLocaleString("ko-KR")+"개 레벨별 비용 데이터");
+   cctSetCostStatus("비용표 연결 완료 · "+cctPriorityCosts.length.toLocaleString("ko-KR")+"개 레벨별 데이터");
   }
   buildingStaticReady=true;
-  const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · ClashKing 건물 분류 연결 "+Object.keys(buildingMetaMapping).length+"개";
   accounts.forEach(a=>(a.buildingItems||[]).forEach(x=>{const meta=buildingMetaMapping[String(x.id)]||{};x.name=getName(x.id);x.assetName=assetMapping[String(x.id)]||meta.name||"";x.staticType=meta.type||"";x.staticVillage=meta.village||"";}));
- }catch(e){const status=document.getElementById("mappingStatus");if(status)status.textContent+=" · 건물 상세 분류 데이터 연결 실패";}
+ }catch(e){
+  const status=document.getElementById("mappingStatus");
+  if(status)status.textContent+=" · 건물 정보 처리 실패";
+ }
 }
-// 매핑 정보를 불러오고 계정 데이터의 이름을 갱신한 뒤 화면을 다시 그립니다.
 async function loadMapping(){
  const status=document.getElementById("mappingStatus");
  try{
-  const rawUrl="https://gist.githubusercontent.com/rahulkhatri137/"+GIST_ID+"/raw/6a5b8921180eed47fdf7dc7a95a8251cffbb79d0/cocMapping.json";
-  const r=await fetch(rawUrl,{cache:"no-store"});
-  if(!r.ok)throw new Error("매핑 원본 다운로드 실패 (HTTP "+r.status+")");
+  const r=await fetch(STATIC_DATA_URL,{cache:"no-store"});
+  if(!r.ok)throw new Error("저장소 게임 데이터 파일을 불러오지 못했습니다. (HTTP "+r.status+")");
   const data=await r.json();
   mapping={};assetMapping={};buildingMetaMapping={};
   collectMappings(data);mappingReady=true;
   status.textContent="✓ 매핑 연결 완료 / "+Object.keys(mapping).length+"개 ID";
-  await loadBuildingStaticData();
+  await loadBuildingStaticData(data);
   accounts.forEach(a=>{
    a.upgrades.forEach(x=>x.name=getName(x.id));
    a.heroLevels.forEach(x=>x.name=getName(x.id));
