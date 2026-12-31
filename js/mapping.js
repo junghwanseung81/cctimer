@@ -150,12 +150,12 @@ const village=(category==="buildings2"||category==="traps2"||category==="units2"
 const candidates=[];
 names.forEach(name=>{
  if(category==="buildings"||category==="buildings2"){
-  candidates.push("assets/buildings/"+village+"/"+name+"/level_1.webp");
   candidates.push("assets/buildings/"+village+"/"+name+"/level_"+level+".webp");
+  if(level!==1)candidates.push("assets/buildings/"+village+"/"+name+"/level_1.webp");
   candidates.push("assets/buildings/"+village+"/"+name+"/icon.webp");
  }else if(category==="traps"||category==="traps2"){
-  candidates.push("assets/traps/"+village+"/"+name+"/level_1.webp");
   candidates.push("assets/traps/"+village+"/"+name+"/level_"+level+".webp");
+  if(level!==1)candidates.push("assets/traps/"+village+"/"+name+"/level_1.webp");
   candidates.push("assets/traps/"+village+"/"+name+"/icon.webp");
  }else if(category==="units"||category==="units2"||category==="siege_machines"){
   candidates.push("assets/troops/"+name+"/icon.webp","assets/troops/"+name+".webp");
