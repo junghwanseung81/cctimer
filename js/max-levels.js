@@ -151,7 +151,8 @@ function maxLevelSourceEntries(data,village,hall){
     if(cat.key==="troops"&&(item.is_siege_machine||item.isSiegeMachine))category="시즈 머신";
     const name=mapping[id]||item.name||item.Name||("ID "+id);
     const isBuilder=maxLevelIsBuilder(item);
-    const iconCategory=isBuilder?({buildings:"buildings2",traps:"traps2",troops:"units2",siege:"units2",heroes:"heroes2"}[cat.key]||cat.key):(cat.key==="troops"?"units":cat.key);\n    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",key:cat.key,iconCategory,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
+    const iconCategory=isBuilder?({buildings:"buildings2",traps:"traps2",troops:"units2",siege:"units2",heroes:"heroes2"}[cat.key]||cat.key):(cat.key==="troops"?"units":cat.key);
+    out.push({id,name,max,category,english:item.name||item.Name||"",assetName:assetMapping[id]||item.name||item.Name||"",key:cat.key,iconCategory,sourceCategory:cat.key,isSuperTroop:!!(item.super_troop||item.superTroop),superTroopOriginalId:item.super_troop?.original_id??item.superTroop?.originalId??null});
    });
   });
  });
